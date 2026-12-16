@@ -406,3 +406,45 @@ details.card.gaiic-collapse form{margin-top:8px}
 .director-side .director-logo small{font-size:10px;line-height:1.2}
 .director-side .director-side-footer{width:100%;margin:20px auto 0;padding:9px 3px;text-align:center;border:0;border-top:1px solid #ffffff5c;border-radius:0;background:none}
 .director-side .director-side-footer small{font-family:Arial,sans-serif;font-weight:700;font-size:13px;color:#fff}
+
+/* GAII.C v1.3.19: tiêu đề ở khung nâu, logo công ty thay dòng phụ đề dưới GAII.C */
+body.staff-entry .auth::before{
+ content:"Hệ thống quản lý dự án nội bộ";
+ text-transform:none;
+ letter-spacing:.2px;
+ font-size:clamp(13px,3.5vw,17px);
+ font-family:Arial,sans-serif;
+ line-height:1.5;
+ font-weight:600;
+ padding:24px 10px;
+}
+body.staff-entry .auth .gaiic-auth-brand{
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ gap:7px;
+ margin:0 0 20px;
+ text-align:center;
+}
+body.staff-entry .auth .gaiic-auth-name{
+ color:var(--b);
+ font-family:Arial,sans-serif;
+ font-size:26px;
+ font-weight:800;
+}
+body.staff-entry .auth .gaiic-auth-logo{
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ width:100%;
+}
+body.staff-entry .auth .gaiic-auth-logo img{
+ display:block;
+ width:auto;
+ max-width:min(110px,40vw);
+ height:95px;
+ object-fit:contain;
+ border:0;
+ background:transparent;
+}
