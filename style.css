@@ -197,3 +197,16 @@ body.staff-entry{background:var(--bg)}
 
 /* GAII.C v1.3.3: customer names appear uppercase while typing */
 input.client-uppercase{text-transform:uppercase;letter-spacing:.15px}
+
+/* GAII.C v1.3.4 – giao việc ngắn gọn, ghi chú theo từng dòng */
+.task-draft-row{padding:8px 10px;margin:6px 0;background:#fffaf3;border:1px solid #e9d6c1;border-radius:9px}
+.task-draft-main{display:grid;grid-template-columns:58px minmax(0,1fr) auto 29px;gap:8px;align-items:center}
+.task-draft-number{font-size:12px!important;color:#82400b;white-space:nowrap}
+.task-draft-content{height:35px!important;min-height:35px!important;margin:0!important;padding:6px 9px!important;font-size:13px!important;min-width:0}
+.task-note-toggle{font-size:12px!important;white-space:nowrap;padding:7px 9px!important;margin:0!important}
+.task-remove{padding:6px!important;min-width:28px;margin:0!important}
+.task-draft-note-editor{margin:7px 0 0 66px}
+.task-draft-note-editor[hidden],.task-draft-note-preview[hidden]{display:none!important}
+.task-draft-note-editor textarea{width:100%;min-height:56px;margin:0!important;font-size:13px}
+.task-draft-note-preview{margin:6px 0 0 66px;color:#bd2621;font-size:13px;font-style:italic;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:520px){.task-draft-main{grid-template-columns:46px minmax(0,1fr) auto 27px;gap:5px}.task-draft-note-editor,.task-draft-note-preview{margin-left:51px}.task-note-toggle{font-size:11px!important;padding:7px 5px!important}.task-draft-number{font-size:11px!important}}
