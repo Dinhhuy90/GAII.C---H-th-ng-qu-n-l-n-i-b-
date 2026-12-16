@@ -242,3 +242,25 @@ input.client-uppercase{text-transform:uppercase;letter-spacing:.15px}
 /* GAII.C v1.3.7: always-visible director navigation */
 .director-side .director-group[open] .director-submenu{display:block!important}
 .director-side .director-group summary{pointer-events:none;cursor:default}
+
+/* GAII.C v1.3.8 – Công Trình / Nhân Viên: checklist xổ xuống, phân công riêng từng việc */
+.task-project-staff-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:14px;margin-bottom:14px}
+.task-project-staff-row>div{min-width:0}
+.task-staff-select{position:relative;z-index:6}
+.task-staff-trigger{display:flex;width:100%;justify-content:space-between;align-items:center;text-align:left;color:#543719;background:#fff;border:1px solid #d8c7b8;border-radius:8px;min-height:41px;padding:8px 12px;font-size:14px;cursor:pointer}
+.task-staff-trigger:hover,.task-staff-trigger:focus{border-color:#994A07;box-shadow:0 0 0 2px #994a0717}
+.task-staff-dropdown{position:absolute;top:calc(100% - 24px);left:0;right:0;z-index:60;max-height:290px;overflow-y:auto;padding:10px 12px;background:#fff;border:1px solid #d7b691;border-radius:10px;box-shadow:0 12px 26px #53301528}
+.task-staff-dropdown[hidden]{display:none!important}
+.task-staff-dropdown>.muted{font-size:12px;margin:0 0 6px}
+.task-staff-option{display:flex!important;align-items:center;gap:9px;cursor:pointer;padding:8px 5px!important;margin:0!important;border-bottom:1px solid #f0e6dc;text-transform:none!important;line-height:1.35}
+.task-staff-option:hover{background:#fff7eb}
+.task-staff-option input[type=checkbox]{appearance:auto!important;width:17px;height:17px;min-width:17px;margin:0!important;accent-color:#994A07}
+.task-staff-option.task-staff-all{color:#8c4306}
+#taskStaffSummary{font-size:12px;white-space:normal;overflow-wrap:anywhere;margin-top:6px}
+.task-assignee-panel{position:relative;z-index:1}
+.task-assignment-table{margin:0;min-width:480px}
+.task-assignment-table .task-employee-name{white-space:normal;min-width:170px}
+.task-draft-row .task-draft-note-editor{width:70%!important;max-width:70%!important}
+.task-draft-row .task-draft-note-editor textarea{width:100%!important;max-width:100%!important}
+.task-draft-row .task-draft-note-preview{max-width:70%!important}
+@media(max-width:680px){.task-project-staff-row{grid-template-columns:1fr;gap:8px}.task-staff-dropdown{top:calc(100% - 20px)}}
