@@ -238,3 +238,7 @@ input.client-uppercase{text-transform:uppercase;letter-spacing:.15px}
 .task-draft-note-editor textarea{width:100%}
 .task-draft-note-preview{max-width:70%}
 @media(max-width:520px){.task-draft-note-editor{margin-left:51px;width:70%;max-width:70%}.task-draft-note-preview{max-width:70%}}
+
+/* GAII.C v1.3.7: always-visible director navigation */
+.director-side .director-group[open] .director-submenu{display:block!important}
+.director-side .director-group summary{pointer-events:none;cursor:default}
