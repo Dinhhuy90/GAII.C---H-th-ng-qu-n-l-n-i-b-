@@ -305,3 +305,30 @@ input.client-uppercase{text-transform:uppercase;letter-spacing:.15px}
 }
 #taskDraftItems .task-draft-row .task-draft-main>.task-draft-note-editor[hidden],
 #taskDraftItems .task-draft-row .task-draft-main>.task-draft-note-preview[hidden]{display:none!important}
+
+/* GAII.C v1.3.11: ghi chú BẰNG CHIỀU RỘNG nội dung chính, CAO 70% (35px -> 25px) */
+#taskDraftItems .task-draft-row .task-draft-main>.task-draft-note-editor{
+ width:100%!important;
+ max-width:100%!important;
+ min-width:0!important;
+ grid-column:2 / 3;
+ margin:0!important;
+}
+#taskDraftItems .task-draft-row .task-draft-main>.task-draft-note-editor textarea{
+ box-sizing:border-box!important;
+ display:block;
+ width:100%!important;
+ max-width:100%!important;
+ height:25px!important;
+ min-height:25px!important;
+ padding:2px 8px!important;
+ line-height:19px!important;
+ font-size:12px!important;
+ border-radius:7px!important;
+ overflow-y:auto;
+ resize:vertical;
+}
+#taskDraftItems .task-draft-row .task-draft-main>.task-draft-note-preview{
+ width:100%!important;
+ max-width:100%!important;
+}
