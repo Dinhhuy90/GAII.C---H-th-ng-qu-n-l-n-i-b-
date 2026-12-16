@@ -373,3 +373,16 @@ details.card.gaiic-collapse form{margin-top:8px}
 #documentUploadForm input[type=file]{font-size:13px;min-height:44px;padding:8px}
 #documentUploadForm .muted{font-size:12px;margin:8px 0}
 @media(max-width:640px){#documentUploadForm .document-upload-two{grid-template-columns:1fr;gap:5px}}
+
+/* GAII.C v1.3.16 – thư viện bản vẽ mẫu và cấp quyền chia sẻ riêng cho nhân viên */
+.sample-drawing-entry{display:grid;grid-template-columns:minmax(180px,1fr) minmax(220px,1fr) minmax(250px,1.2fr);gap:12px;align-items:end}
+.sample-drawing-entry>div{min-width:0}
+.sample-drawing-entry input[type=file]{font-size:13px;min-height:43px;padding:8px}
+.sample-share-overlay{position:fixed;inset:0;z-index:70;background:#231507ae;display:grid;place-items:center;padding:15px}
+.sample-share-dialog{width:min(530px,97vw);max-height:90vh;overflow-y:auto}
+.sample-share-list{border:1px solid #e7d7c7;border-radius:9px;background:#fffaf4;padding:8px;max-height:52vh;overflow-y:auto;margin:10px 0 15px}
+.sample-share-person{display:flex!important;align-items:center;gap:10px;margin:0!important;padding:8px 10px;border-bottom:1px solid #ecdfd2;font-size:13px;text-transform:none!important;cursor:pointer}
+.sample-share-person:last-child{border-bottom:none}
+.sample-share-person input[type=checkbox]{width:18px;height:18px;min-width:18px;margin:0;accent-color:#994A07}
+.sample-share-person b{color:#994A07;white-space:nowrap}
+@media(max-width:850px){.sample-drawing-entry{grid-template-columns:1fr}}
