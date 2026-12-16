@@ -169,7 +169,7 @@ function renumberTaskDraftItems(){
 function addTaskDraftItem(content='',note=''){
  const parent=$('taskDraftItems');if(!parent)return;
  if(parent.children.length>=50){message('Mỗi lần gửi tối đa 50 đầu việc.',true);return}
- const row=document.createElement('div');row.className='task-draft-row';
+ const row=document.createElement('div');row.className='task-draft-row';row.dataset.taskKey=crypto.randomUUID();
  row.innerHTML='<div class="task-draft-main"><b class="task-draft-number"></b><input name="task_item_content" required maxlength="5000" aria-label="Nội dung công việc" placeholder="Nhập nội dung đầu việc..." class="task-draft-content"><button class="btn small task-note-toggle" type="button" data-action="toggle-task-note">📝 Ghi chú</button><button class="btn small task-remove" type="button" data-action="remove-task-line" title="Xóa đầu việc">✕</button></div><div class="task-draft-note-editor" hidden><textarea name="task_item_note" maxlength="1000" rows="2" aria-label="Ghi chú riêng" placeholder="Nhập ghi chú, thời hạn hoặc lưu ý..."></textarea></div><div class="task-draft-note-preview" hidden></div>';
  row.querySelector('[name=task_item_content]').value=content;
  row.querySelector('[name=task_item_note]').value=note;
@@ -179,8 +179,8 @@ function addTaskDraftItem(content='',note=''){
 function updateTaskRecipients(){
  const project=$('taskProjectSelection'),grid=$('taskAssignmentGrid');if(!project||!grid)return;
  const previous=new Map();
- grid.querySelectorAll('input[data-task-employee][data-task-number]').forEach(x=>{
-   if(x.checked)previous.set(x.dataset.taskEmployee+':'+x.dataset.taskNumber,true);
+ grid.querySelectorAll('input[data-task-employee][data-task-key]').forEach(x=>{
+   if(x.checked)previous.set(x.dataset.taskEmployee+':'+x.dataset.taskKey,true);
  });
  const ids=new Set(state.members.filter(m=>m.project_id===project.value).map(m=>m.user_id));
  const employees=state.profiles.filter(p=>ids.has(p.id)&&p.is_active&&p.role==='employee')
@@ -190,9 +190,9 @@ function updateTaskRecipients(){
  if(!jobs.length){grid.innerHTML='<p class="muted">Hãy thêm ít nhất một đầu việc.</p>';return;}
  const h=jobs.map((_,i)=>'<th>Việc '+String(i+1).padStart(2,'0')+'</th>').join('');
  const cells=employees.map(p=>{
-   const boxes=jobs.map((_,i)=>{
-     const checked=previous.has(p.id+':'+i)?'checked':'';
-     return '<td><input type="checkbox" data-task-employee="'+esc(p.id)+'" data-task-number="'+i+'" aria-label="Giao việc '+(i+1)+' cho '+esc(p.full_name||'Nhân viên')+'" '+checked+'></td>';
+   const boxes=jobs.map((row,i)=>{
+     const checked=previous.has(p.id+':'+row.dataset.taskKey)?'checked':'';
+     return '<td><input type="checkbox" data-task-employee="'+esc(p.id)+'" data-task-key="'+esc(row.dataset.taskKey)+'" data-task-number="'+i+'" aria-label="Giao việc '+(i+1)+' cho '+esc(p.full_name||'Nhân viên')+'" '+checked+'></td>';
    }).join('');
    return '<tr><td class="task-employee-name"><b>'+esc(p.employee_code||'')+'</b> · '+esc(p.full_name||'Nhân viên')+'</td><td><input type="checkbox" class="task-assign-all" data-employee="'+esc(p.id)+'" aria-label="Giao tất cả đầu việc cho '+esc(p.full_name||'Nhân viên')+'"></td>'+cells+'</tr>';
  }).join('');
