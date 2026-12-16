@@ -359,9 +359,11 @@ async function openSampleDrawing(id){
  const stored=String(d.file_url||'');
  if(stored.startsWith('storage-sample:')){
    const path=stored.slice('storage-sample:'.length);
-   const {data,error}=await state.sb.storage.from('gaiic-sample-drawings').createSignedUrl(path,120,{download:d.original_filename||d.title});
+   const {data,error}=await state.sb.storage.from('gaiic-sample-drawings').download(path);
    if(error)throw error;
-   window.open(data.signedUrl,'_blank','noopener,noreferrer');
+   const fileUrl=URL.createObjectURL(data),link=document.createElement('a');
+   link.href=fileUrl;link.download=d.original_filename||d.title;document.body.append(link);link.click();link.remove();
+   setTimeout(()=>URL.revokeObjectURL(fileUrl),60000);
  }else{
    const url=new URL(stored);if(url.protocol!=='https:')throw Error('Liên kết không an toàn.');
    window.open(url.href,'_blank','noopener,noreferrer');
