@@ -214,3 +214,15 @@ input.client-uppercase{text-transform:uppercase;letter-spacing:.15px}
 /* GAII.C v1.3.5 – tiêu đề trang chủ một dòng, Arial */
 .director-hero .director-title-singleline{font-family:Arial,sans-serif!important;font-size:clamp(14px,2.15vw,31px)!important;font-weight:700!important;letter-spacing:0!important;line-height:1.2;white-space:nowrap;margin:14px 0 12px}
 @media(max-width:680px){.director-hero{flex-wrap:wrap;gap:9px}.director-hero .director-title-singleline{font-size:clamp(12px,3.4vw,20px)!important}.director-hero-cta{margin-left:auto}}
+
+/* GAII.C v1.3.6 – viết hoa chữ cái đầu mỗi từ ở tiêu đề và tên mục; không đổi dữ liệu */
+.director-desktop h1,.director-desktop h2,.director-desktop h3,.director-desktop h4,
+.app-staff h1,.app-staff h2,.app-staff h3,.app-staff h4,
+.director-side-heading,.director-group summary,.director-submenu button,
+.director-home,.director-module b,.director-section-title h2,
+.director-shortcuts button,.director-mobile-nav button,
+.app-staff .bottom button,.app-staff .quick button,
+.app-staff .inline-tab button,.app-staff .section>h2,
+.director-desktop label,.app-staff label{
+ text-transform:capitalize;
+}
