@@ -361,3 +361,15 @@ details.card.gaiic-collapse form{margin-top:8px}
 #projectForm .project-permission-item span{font-size:12px}
 @media(max-width:850px){#projectForm .project-identity-grid{grid-template-columns:1fr 1fr}#projectForm .project-location-grid{grid-template-columns:1fr 1fr}#projectForm .project-category-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){#projectForm .project-identity-grid,#projectForm .project-location-grid,#projectForm .project-category-grid{grid-template-columns:1fr}}
+
+/* GAII.C v1.3.15 – Loại Hồ Sơ và Tên Hồ Sơ trên cùng một hàng; tải nhiều ảnh và tệp */
+#documentUploadForm .document-upload-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
+#documentUploadForm .document-upload-two>div{min-width:0}
+#documentUploadForm .document-2d-name[hidden],
+#documentUploadForm .document-free-name[hidden],
+#documentUploadForm .document-2d-other[hidden]{display:none!important}
+#documentUploadForm .document-2d-other{margin-top:7px}
+#documentUploadForm select,#documentUploadForm input:not([type=file]){min-height:38px}
+#documentUploadForm input[type=file]{font-size:13px;min-height:44px;padding:8px}
+#documentUploadForm .muted{font-size:12px;margin:8px 0}
+@media(max-width:640px){#documentUploadForm .document-upload-two{grid-template-columns:1fr;gap:5px}}
