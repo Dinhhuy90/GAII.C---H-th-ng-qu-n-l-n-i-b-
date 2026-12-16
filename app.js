@@ -265,7 +265,7 @@ async function showTaskEditor(id){
  document.body.append(div);
 }
 function showReminder(note){if($('overlay'))return;let d=document.createElement('div');d.id='overlay';Object.assign(d.style,{position:'fixed',zIndex:'40',inset:'0',background:'#271204bb',display:'grid',placeItems:'center',padding:'20px'});d.innerHTML=`<div class="card" style="max-width:450px;width:100%;text-align:center"><div style="font-size:40px">🔔</div><h2>Đến giờ nhắc việc</h2><p>${esc(note.content)}</p><button class="btn primary" data-action="ack-note" data-id="${note.id}">Tắt nhắc & hoàn thành</button><button class="btn" data-action="snooze-note" data-id="${note.id}" style="margin-left:6px">Để nhắc tiếp</button></div>`;document.body.append(d);try{if('AudioContext' in window){let a=new AudioContext(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=660;g.gain.value=.08;o.start();setTimeout(()=>{o.stop();a.close()},350)}}catch(e){}}
-function refreshTimers(){if(state.view==='home')loadWeather();if(state.view==='reports' && !state.manager&&!$('teamsList')?.children.length)addTeam();if(state.view==='materials-out')updateReceipts();if(state.view==='detail'&&state.detailSub)docView(state.detailSub);if(!refreshTimers.started){refreshTimers.started=true;setInterval(checkReminders,15000);setInterval(()=>pollTaskSignals().catch(()=>{}),30000)}checkReminders()}
+function refreshTimers(){if(state.view==='home')loadWeather();if(state.view==='reports' && !state.manager&&!$('teamsList')?.children.length)addTeam();if(state.view==='materials-out')updateReceipts();if(state.view==='detail'&&state.detailSub)docView(state.detailSub);if(!refreshTimers.started){refreshTimers.started=true;setInterval(checkReminders,15000);setInterval(()=>{pollTaskSignals().catch(()=>{});pollDirectorTaskStatus().catch(()=>{})},30000)}checkReminders()}
 async function pollTaskSignals(){
  if(!state.user||state.manager||!document.querySelector('.app-staff'))return;
  const {data,error}=await state.sb.from('tasks').select('*').eq('assigned_to',state.user.id).limit(500);
@@ -273,6 +273,15 @@ async function pollTaskSignals(){
  const old=state.tasks.map(t=>t.id+':'+String(t.viewed_at||'')).sort().join('|');
  const next=data.map(t=>t.id+':'+String(t.viewed_at||'')).sort().join('|');
  if(old!==next){state.tasks=data;if((state.view==='home'||state.view==='tasks')&&!$('overlay'))render()}
+}
+async function pollDirectorTaskStatus(){
+ if(!state.user||!state.manager||state.view!=='tasks'||!document.querySelector('.director-desktop'))return;
+ const [tasks,updates]=await Promise.all([state.sb.from('tasks').select('*').limit(500),state.sb.from('task_updates').select('*').limit(500)]);
+ if(tasks.error||updates.error)return;
+ const previous=state.tasks.map(t=>t.id+':'+String(t.viewed_at||'')).sort().join('|')+'#'+state.updates.map(u=>u.id).sort().join('|');
+ const current=tasks.data.map(t=>t.id+':'+String(t.viewed_at||'')).sort().join('|')+'#'+updates.data.map(u=>u.id).sort().join('|');
+ if(current!==previous){state.tasks=tasks.data;state.updates=updates.data;state.directorTaskDirty=true}
+ if(state.directorTaskDirty&&!$('overlay')&&!document.activeElement?.closest('#taskForm')){state.directorTaskDirty=false;render()}
 }
 function checkReminders(){if(!state.user||state.manager||$('overlay'))return;let now=Date.now();for(let n of state.notes){if(n.completed||!n.remind_at)continue;let at=new Date(n.remind_at).getTime();if(at>now||!Number.isFinite(at))continue;let key=n.id+':'+at;if(state.reminders.has(key))continue;state.reminders.add(key);showReminder(n);break}}
 async function loadWeather(){if(!$('weatherValue'))return;try{let r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=21.0285&longitude=105.8542&current=temperature_2m&timezone=Asia%2FBangkok',{signal:AbortSignal.timeout(4500)});let x=await r.json();if($('weatherValue'))$('weatherValue').textContent=Math.round(x.current.temperature_2m)+'°'}catch(e){console.info('Thời tiết chưa tải được')}}
