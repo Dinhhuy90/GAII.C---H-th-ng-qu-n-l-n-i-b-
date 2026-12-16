@@ -264,3 +264,44 @@ input.client-uppercase{text-transform:uppercase;letter-spacing:.15px}
 .task-draft-row .task-draft-note-editor textarea{width:100%!important;max-width:100%!important}
 .task-draft-row .task-draft-note-preview{max-width:70%!important}
 @media(max-width:680px){.task-project-staff-row{grid-template-columns:1fr;gap:8px}.task-staff-dropdown{top:calc(100% - 20px)}}
+
+/* GAII.C v1.3.9: ghi chú chính xác bằng 70% ô Nội Dung Công Việc, chiều cao gọn */
+#taskDraftItems .task-draft-row .task-draft-main>.task-draft-note-editor{
+ grid-column:2 / 3;
+ grid-row:auto;
+ width:70%!important;
+ max-width:70%!important;
+ min-width:0!important;
+ margin:0!important;
+ padding:0!important;
+ justify-self:start;
+ align-self:start;
+}
+#taskDraftItems .task-draft-row .task-draft-main>.task-draft-note-editor textarea{
+ display:block;
+ box-sizing:border-box!important;
+ width:100%!important;
+ max-width:100%!important;
+ min-width:38px!important;
+ height:38px!important;
+ max-height:90px;
+ padding:6px 9px!important;
+ margin:0!important;
+ font-size:13px!important;
+ line-height:24px!important;
+ resize:vertical;
+}
+#taskDraftItems .task-draft-row .task-draft-main>.task-draft-note-preview{
+ grid-column:2 / 3;
+ width:70%!important;
+ max-width:70%!important;
+ margin:0!important;
+ padding:0 2px!important;
+ justify-self:start;
+ color:#ba2520!important;
+ font-style:italic!important;
+ font-size:12px!important;
+ line-height:1.35;
+}
+#taskDraftItems .task-draft-row .task-draft-main>.task-draft-note-editor[hidden],
+#taskDraftItems .task-draft-row .task-draft-main>.task-draft-note-preview[hidden]{display:none!important}
