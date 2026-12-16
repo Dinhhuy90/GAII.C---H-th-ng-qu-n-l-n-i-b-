@@ -71,7 +71,7 @@ function shell(){if(state.manager){
 }
 
 return `<div class="app-phone app-staff"><header class="top"><div class="staff-head-row"><div class="staff-person">${state.avatarUrl?`<img class="staff-avatar" src="${esc(state.avatarUrl)}" alt="Ảnh đại diện nhân viên">`:`<span class="staff-avatar staff-avatar-fallback">${logo}</span>`}<div class="staff-greet"><strong>Xin chào, ${esc(state.profile.full_name||'Nhân viên GAII.C')} 👋</strong><small>Nhân viên GAII.C · ${new Date().toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit',year:'numeric'})}</small></div></div><button class="staff-bell" aria-label="Thông báo mới" data-go="notifications">♧${countUnread()?`<span class="staff-bell-dot"></span>`:''} </button></div><div class="staff-brand-banner"><b>GAII.C · QUẢN LÝ DỰ ÁN</b><small>Thiết kế · Thi công · Nội ngoại thất</small></div></header><div id="main"></div><nav class="bottom">${staffNav.map(([v,ico,t])=>`<button data-go="${v}" class="${state.view===v?'active':''} ${v==='reports'?'staff-nav-center':''}"><b>${v==='reports'?'＋':ico}</b><span>${t}</span></button>`).join('')}</nav></div>`}
-function render(){let root=$('app');root.innerHTML=shell();let main=$('main');if(!main)return;if(state.manager)main.innerHTML=managerView();else main.innerHTML=staffView();if(state.manager&&state.view==='materials')updateWarehouseKeeper();if(state.manager&&state.view==='tasks')updateTaskRecipients();if(!state.manager&&state.view==='materials-out'){const p=$('materialProject');if(p&&!p.value&&state.projects.length)p.value=state.projects[0].id;updateReceipts()}refreshTimers();}
+function render(){let root=$('app');root.innerHTML=shell();let main=$('main');if(!main)return;if(state.manager)main.innerHTML=managerView();else main.innerHTML=staffView();if(state.manager&&state.view==='materials')updateWarehouseKeeper();if(state.manager&&state.view==='tasks'){updateTaskRecipients();addTaskDraftItem()}if(!state.manager&&state.view==='materials-out'){const p=$('materialProject');if(p&&!p.value&&state.projects.length)p.value=state.projects[0].id;updateReceipts()}refreshTimers();}
 function setView(view,id){state.view=view;state.detailId=id||null;render();window.scrollTo({top:0,behavior:'instant'})}
 const countUnread=()=>state.notifications.filter(n=>!n.is_read).length;
 function staffView(){if(state.view==='home'){const a=state.tasks.filter(t=>t.assigned_to===state.user.id);const w=state.reports.filter(r=>r.author_id===state.user.id);let tops=`<div class="statrow"><div class="stat"><strong>${a.length}</strong><small>Việc được giao</small></div><div class="stat"><strong>${a.filter(t=>!['Hoàn thành','Đã hoàn thành'].includes(getStatus(t))).length}</strong><small>Đang thực hiện</small></div><div class="stat"><strong>${w.length}</strong><small>Đã gửi báo cáo</small></div><div class="stat"><strong id="weatherValue">--°</strong><small>☀️ Thời tiết<br><span id="weatherCity">Hà Nội</span></small></div></div>`;return tops+`<div class="section">${staffTaskTicker()}<div class="card staff-notice" style="background:#fff1e2"><div class="row"><b class="grow">🔔 Tin nhắn mới</b><span class="tag ${countUnread()?'new':''}">${countUnread()} chưa đọc</span></div>${state.notifications.filter(n=>!n.is_read).slice(0,2).map(n=>`<button class="btn small" data-go="notifications" style="margin-top:7px">${esc(n.title)}</button>`).join('')||'<div class="muted">Không có tin nhắn mới.</div>'}</div><h3>Truy cập nhanh</h3><div class="quick staff-quick">${[['tasks','📋','Việc được giao','Xem và cập nhật tiến độ'],['reports','📷','Báo cáo hiện trường','Ảnh, tiến độ, tổ đội'],['notes','🗓️','Việc của tôi','Ghi chú, hẹn giờ'],['projects','🏗️','Công trình','Địa chỉ, hồ sơ'],['materials','📥','Nhập vật liệu','Nhập và hóa đơn'],['materials-out','📤','Xuất vật liệu','Chọn hàng từ tồn kho']].map(([v,i,t,d])=>`<button data-go="${v}"><b>${i}</b>${t}<small>${d}</small></button>`).join('')}</div><h3 style="margin-top:23px">Công việc cần theo dõi</h3>${taskCards(a.slice(0,3))}<button class="btn" data-go="tasks">Xem tất cả →</button></div>`}
@@ -141,8 +141,21 @@ function managerProjectDetail(){
 }
 function managerTasks(){
  const sorted=state.tasks.slice().sort((a,b)=>new Date(a.assigned_at)-new Date(b.assigned_at));
- return `<div class="card"><h3>📋 Giao việc mới</h3><p class="muted">Thời điểm gửi việc do máy chủ tự ghi nhận. Mỗi công việc một dòng, tự đánh STT.</p><form id="taskForm"><div class="two"><div><label>Công trình *</label><select name="project_id" id="taskProjectSelection" required>${projectOptions()}</select></div><div><label>Phân quyền / Nhân viên nhận *</label><select name="assigned_to" id="taskEmployeeSelection" required><option value="">Chọn công trình trước</option></select></div></div><label>Nội dung công việc *</label><textarea name="content" required></textarea><label>Ghi chú Giám đốc</label><textarea name="manager_note" placeholder="Thời hạn, lưu ý triển khai..."></textarea><button class="btn primary" type="submit">📨 Gửi việc – Ghi giờ hệ thống</button></form></div>
+ return `<div class="card"><h3>📋 Giao việc mới</h3><p class="muted">Thời điểm gửi việc do máy chủ tự ghi nhận. Mỗi công việc một dòng, tự đánh STT.</p><form id="taskForm"><div class="two"><div><label>Công trình *</label><select name="project_id" id="taskProjectSelection" required>${projectOptions()}</select></div><div><label>Phân quyền / Nhân viên nhận *</label><select name="assigned_to" id="taskEmployeeSelection" required><option value="">Chọn công trình trước</option></select></div></div><label>Danh sách đầu việc *</label><p class="muted">Mỗi đầu việc là một dòng có STT tự tăng. Bấm “+ Thêm nội dung” để tạo việc tiếp theo. Mỗi dòng sẽ thành một công việc riêng trên App nhân viên.</p><div id="taskDraftItems"></div><button class="btn" type="button" data-action="add-task-line" style="margin:8px 0 14px">＋ Thêm nội dung</button><button class="btn primary" type="submit">📨 Gửi toàn bộ đầu việc – Ghi giờ hệ thống</button></form></div>
  <div class="card"><h3>Danh sách giao việc</h3><div class="table-scroll"><table class="gaiic-table"><thead><tr><th>STT</th><th>Nội dung</th><th>Ghi chú</th><th>Phân quyền / NV</th><th>Giờ gửi</th><th>Đã xem</th><th>Trạng thái · Giờ phản hồi</th></tr></thead><tbody>${sorted.map((t,i)=>{const feedback=state.updates.filter(u=>u.task_id===t.id).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at))[0];return `<tr><td>${String(i+1).padStart(2,'0')}</td><td><b>${esc(t.content)}</b><p class="muted">${esc(projectName(t.project_id))}</p></td><td>${esc(t.manager_note||'—')}</td><td>${employeeCodeButton(t.assigned_to)}<br>${esc(profileName(t.assigned_to))}</td><td>${prettyTime(t.assigned_at)}</td><td><span class="read-status ${t.viewed_at?'is-read':'unread'}">${t.viewed_at?'🟢 Đã xem':'🔴 Chưa xem'}</span><div class="muted">${t.viewed_at?prettyTime(t.viewed_at):'—'}</div></td><td><b>${esc(feedback?.status||'Chưa xong')}</b><div class="muted">${feedback?prettyTime(feedback.created_at):'Chưa phản hồi'}</div><p>${esc(feedback?.note||'')}</p></td></tr>`}).join('')||'<tr><td colspan="7">Chưa giao việc.</td></tr>'}</tbody></table></div></div>`;
+}
+function renumberTaskDraftItems(){
+ const rows=[...document.querySelectorAll('#taskDraftItems .task-draft-row')];
+ for(let i=0;i<rows.length;i++)rows[i].querySelector('.task-draft-number').textContent='STT '+String(i+1).padStart(2,'0');
+}
+function addTaskDraftItem(content='',note=''){
+ const parent=$('taskDraftItems');if(!parent)return;
+ if(parent.children.length>=50){message('Mỗi lần gửi tối đa 50 đầu việc.',true);return}
+ const row=document.createElement('div');row.className='task-draft-row';
+ row.innerHTML='<div class="row"><b class="task-draft-number"></b><button class="btn small" type="button" data-action="remove-task-line" title="Xóa đầu việc này">✕ Xóa dòng</button></div><label>Nội dung công việc *</label><textarea name="task_item_content" required maxlength="5000" rows="2"></textarea><label>Ghi chú riêng (nếu có)</label><input name="task_item_note" maxlength="1000" placeholder="Lưu ý, thời hạn, yêu cầu...">';
+ row.querySelector('[name=task_item_content]').value=content;
+ row.querySelector('[name=task_item_note]').value=note;
+ parent.appendChild(row);renumberTaskDraftItems();
 }
 function updateTaskRecipients(){
  const project=$('taskProjectSelection'),employee=$('taskEmployeeSelection');if(!project||!employee)return;
@@ -353,9 +366,16 @@ case 'projectEditForm':{
 
 case 'taskForm':{
  if(!state.manager)throw Error('Chỉ Ban quản lý được giao việc.');
- if(!state.members.some(m=>m.project_id===v('project_id')&&m.user_id===v('assigned_to')))throw Error('Nhân viên chưa được cấp quyền công trình này.');
- await save('tasks',{project_id:v('project_id'),assigned_to:v('assigned_to'),created_by:state.user.id,content:v('content'),manager_note:v('manager_note'),status:'Chưa thực hiện'});
- break;
+ const project_id=v('project_id'),assigned_to=v('assigned_to');
+ if(!state.members.some(m=>m.project_id===project_id&&m.user_id===assigned_to))throw Error('Nhân viên chưa được cấp quyền công trình này.');
+ const rows=[...form.querySelectorAll('#taskDraftItems .task-draft-row')];
+ if(!rows.length||rows.length>50)throw Error('Cần có từ 1 đến 50 đầu việc.');
+ const items=rows.map(row=>({content:row.querySelector('[name=task_item_content]').value.trim(),manager_note:row.querySelector('[name=task_item_note]').value.trim()}));
+ if(items.some(item=>!item.content))throw Error('Mỗi đầu việc phải có nội dung.');
+ const payload=items.map((item)=>({project_id,assigned_to,created_by:state.user.id,content:item.content,manager_note:item.manager_note,status:'Chưa thực hiện'}));
+ const {error}=await state.sb.from('tasks').insert(payload);
+ if(error)throw error;
+ message('Đã giao '+payload.length+' đầu việc riêng biệt, đánh STT tự động và ghi giờ máy chủ.');break;
 }
 case 'taskUpdateForm':{
  if(v('status')==='Chưa xong'&&!v('note'))throw Error('Cần ghi chú vì sao công việc chưa xong.');
@@ -407,6 +427,13 @@ default:return;}message('Đã lưu và đồng bộ với máy chủ');await ref
 async function onClick(e){let b=e.target.closest('button');if(!b)return;if(b.dataset.go){
   if(b.dataset.project)state.materialProjectFilter=b.dataset.project;
   setView(b.dataset.go==='materials-out'?'materials-out':b.dataset.go,b.dataset.id);if(b.dataset.sub){state.detailSub=b.dataset.sub;docView(b.dataset.sub)}else state.detailSub=null;return}if(b.dataset.subview){state.detailSub=b.dataset.subview;docView(state.detailSub);return}let action=b.dataset.action,id=b.dataset.id;try{switch(action){
+case 'add-task-line':addTaskDraftItem();return;
+case 'remove-task-line':{
+ const parent=b.closest('.task-draft-row');
+ if(!parent)return;
+ if(document.querySelectorAll('#taskDraftItems .task-draft-row').length<=1){message('Phải có ít nhất một đầu việc.',true);return}
+ parent.remove();renumberTaskDraftItems();return;
+}
 case 'material-kind-filter':state.materialKindFilter=b.dataset.kind==='out'?'out':'in';render();return;
 case 'edit-staff-profile':showStaffProfileEditor(id);return;
 case 'employee-detail':showEmployeeDetail(id);return;
