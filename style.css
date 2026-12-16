@@ -129,3 +129,18 @@ body.staff-entry{background:var(--bg)}
 @media(max-width:1200px){.director-desktop{grid-template-columns:245px minmax(0,1fr)}.director-desktop .workspace{padding:22px}.director-modules{gap:9px}.director-module{padding:15px 10px}.director-topright{gap:9px}.director-online{display:none}}
 @media(max-width:980px){.director-desktop{display:block}.director-side{display:none}.director-topbar{padding:14px 17px;min-height:74px}.director-mobile-nav{display:flex;position:sticky;top:0;z-index:5}.director-desktop .workspace{padding:16px}.director-modules{grid-template-columns:repeat(3,minmax(0,1fr))}.director-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.director-hero h1{font-size:28px}}
 @media(max-width:580px){.director-topright>span:not(.director-user-initial){display:none}.director-topbar .director-user{display:none}.director-hero{padding:19px;min-height:190px}.director-hero h1{font-size:23px}.director-hero p{font-size:12px}.director-hero-cta{padding:8px;font-size:11px}.director-modules{grid-template-columns:repeat(2,minmax(0,1fr))}.director-module{min-height:139px}.director-bottom-grid{grid-template-columns:1fr}.director-kpi{padding:13px;min-height:105px}}
+
+/* GAII.C v1.2.8 – personnel card and member-project allocation */
+.director-hero-mark{display:flex;justify-content:center;align-items:center;transform:rotate(-9deg);opacity:.16;right:18%;top:2%;width:235px;height:215px;line-height:normal;color:transparent;font-size:0}
+.director-hero-mark img{width:160px;max-height:200px;object-fit:contain;filter:brightness(0) invert(1);border:0;background:none;border-radius:0}
+.personnel-card{padding:18px 20px;border:1px solid #ead6bc;border-radius:13px;background:#fff}
+.personnel-director{background:linear-gradient(105deg,#fff2de,#ffe5c2);border:2px solid #ad672a;box-shadow:0 5px 15px #75410e1a}
+.personnel-director>.row>b{color:#783602;font-size:17px}
+.director-badge{background:#974604;color:#fff;letter-spacing:.4px}
+.employee-project-assignments{margin-top:15px;padding:13px 14px;border:1px solid #eadccc;border-radius:11px;background:#fffaf3}
+.employee-project-line{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:8px 0;padding:9px 0;border-bottom:1px solid #e9ddd0}
+.employee-project-line>span{font-size:13px;min-width:0;flex:1}
+.employee-project-line button{white-space:nowrap}
+.employee-code-button{padding:4px 9px;border-radius:7px;background:#fff0da;border:1px solid #daa56a;color:#854308;font-size:12px;font-weight:700;display:inline-block}
+.employee-code-button:hover{text-decoration:underline;background:#ffdfbb}
+@media(max-width:580px){.director-hero-mark{width:105px;right:11%;top:15%;}.director-hero-mark img{width:100px}.personnel-card{padding:12px}.employee-project-line{align-items:flex-start}}
