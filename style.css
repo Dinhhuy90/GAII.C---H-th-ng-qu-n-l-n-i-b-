@@ -58,3 +58,74 @@ body.staff-entry{background:var(--bg)}
 .staff-entry .auth h2{font-size:21px}
 .staff-entry .auth .btn.primary{border-radius:12px;padding:12px}
 @media(max-width:390px){.staff-task-main .tag{max-width:70px;font-size:9px}.staff-task-icon{width:45px;height:52px}.staff-greet strong{font-size:13px}.staff-brand-banner{min-height:128px}.staff-brand-wordmark{font-size:29px}.app-staff .statrow{gap:4px;margin-left:8px;margin-right:8px}.app-staff .staff-quick button{padding:10px}.app-staff .bottom button span{font-size:9px}}
+
+/* GAII.C DIRECTOR DASHBOARD v1.2.5 – reference-inspired; scoped to desktop director only */
+.director-desktop{grid-template-columns:280px minmax(0,1fr);background:#f7f5f2;min-height:100vh;font-family:Arial,sans-serif}
+.director-side{background:linear-gradient(180deg,#a26d44 0%,#a9774e 100%);position:sticky;top:0;height:100vh;overflow-y:auto;padding:23px 18px 24px;color:white;scrollbar-width:thin;scrollbar-color:#e9d2b9 transparent}
+.director-side .director-logo{display:flex;align-items:center;gap:14px;padding:6px 10px 30px}
+.director-logo img{width:64px;height:64px;object-fit:contain;background:none;border:0;border-radius:0}
+.director-logo strong{display:block;font-size:27px;letter-spacing:-.5px}
+.director-logo small{font-size:11px;line-height:1.25;display:block}
+.director-side-heading{font-size:14px;margin:9px 10px 14px;opacity:.95}
+.director-side button{font-weight:700}
+.director-side .director-home{background:transparent;border-radius:9px;padding:12px 16px;margin-bottom:25px;font-size:15px}
+.director-side .director-home.active,.director-side .director-home:hover{background:#f4ddc7;color:#6b3008}
+.director-group{margin:0 0 9px}
+.director-group summary{display:flex;align-items:center;gap:12px;list-style:none;cursor:pointer;background:#8a450e;border-radius:9px;padding:12px 13px;font-size:16px;font-weight:700}
+.director-group summary::-webkit-details-marker{display:none}
+.director-group-icon{width:27px;height:27px;display:grid;place-items:center;background:#b56625;border-radius:50%;flex-shrink:0}
+.director-chevron{margin-left:auto;font-size:18px;transform:rotate(0)}
+.director-group[open] .director-chevron{transform:rotate(180deg)}
+.director-submenu{padding:8px 6px 9px 19px}
+.director-side .director-submenu button{font-size:14px;font-weight:400;color:#fff;background:transparent;padding:8px 10px;margin:0 0 1px;border-radius:8px}
+.director-side .director-submenu button:hover,.director-side .director-submenu button.active{background:#ffffff20}
+.director-app-link{display:block;text-align:center;text-decoration:none;color:#fff;border:1px solid #ffffff5d;border-radius:10px;padding:12px;margin-top:20px;font-weight:700}
+.director-side .director-signout{background:transparent;border:1px solid #ffffff4f;text-align:center;margin-top:10px}
+.director-side-footer{width:158px;margin:23px auto 0;border:3px solid white;border-radius:25px;padding:17px 8px;text-align:center;background:#98520d}
+.director-side-footer img{display:block;margin:auto;width:82px;height:72px;object-fit:contain}
+.director-side-footer small{font-size:12px;font-weight:700;color:#fff}
+.director-main{min-width:0}
+.director-topbar{display:flex;justify-content:space-between;align-items:center;gap:20px;background:#fff;border-bottom:1px solid #ede7de;min-height:92px;padding:14px 32px}
+.director-topbar>div:first-child>small{font-size:12px;color:#34302b}
+.director-topbar h2{font-size:23px;margin:0;color:#171717}
+.director-topright{display:flex;align-items:center;gap:17px;font-size:13px;white-space:nowrap}
+.director-online{background:#e5f7e9;color:#2a5c31;font-size:12px;font-weight:700;padding:7px 14px;border-radius:25px}
+.director-user-initial{height:40px;width:40px;border-radius:50%;background:#fff0d8;color:#924809;font-weight:800;display:grid;place-items:center;font-size:19px}
+.director-topbar .director-user{background:none;color:#1e1b18;font-size:14px;font-weight:700}
+.director-topbar .director-exit{width:38px;height:38px;border:1px solid #ded8d2;border-radius:11px;background:white;font-size:21px}
+.director-desktop .workspace{padding:28px 32px 40px;max-width:1800px;width:100%}
+.director-hero{background:linear-gradient(115deg,#984907,#aa590f);border-radius:20px;padding:31px 33px;min-height:228px;color:white;position:relative;display:flex;align-items:center;overflow:hidden;justify-content:space-between;margin-bottom:23px}
+.director-hero-copy{position:relative;z-index:2}
+.director-hero small{font-size:14px;letter-spacing:.8px}
+.director-hero h1{font-size:35px;line-height:1.12;margin:14px 0 10px;font-weight:800;letter-spacing:.1px}
+.director-hero p{font-size:14px;margin:0 0 8px}
+.director-hero em{font-size:12px}
+.director-hero-mark{position:absolute;right:20%;top:-45px;font-size:170px;line-height:1.6;font-weight:900;color:#ffffff14;transform:rotate(-12deg);pointer-events:none}
+.director-hero-cta{z-index:2;position:relative;background:white;color:#71340a;font-weight:700;border-radius:11px;padding:13px 18px;white-space:nowrap}
+.director-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-bottom:26px}
+.director-kpi{min-height:125px;padding:20px 22px;border-radius:17px;background:white;box-shadow:0 4px 13px #3223100c;display:flex;flex-direction:column;justify-content:space-between}
+.director-kpi small{font-size:13px;color:#43372c}
+.director-kpi-mid{display:flex;align-items:center;justify-content:space-between}
+.director-kpi strong{font-size:35px;line-height:1;color:#914707}
+.director-kpi-mid span{font-size:31px;color:#a8672f;font-weight:400}
+.director-section-title{display:flex;align-items:center;justify-content:space-between;margin:0 0 13px}
+.director-section-title h2{font-size:20px;margin:0;color:#16120e}
+.director-section-title span{font-size:13px}
+.director-modules{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-bottom:24px}
+.director-module{background:white;border:1px solid #ebe6e1;border-radius:16px;padding:19px 15px;text-align:left;min-height:182px;box-shadow:0 3px 12px #3223100b;color:#1b1612}
+.director-module:hover{transform:translateY(-2px);border-color:#d8b892}
+.director-module-icon{display:block;color:#a35c21;font-size:32px;line-height:1.3;margin:0 0 10px}
+.director-module b{display:block;font-size:15px;margin-bottom:9px}
+.director-module small{display:block;color:#5e5750;line-height:1.6;font-size:12px}
+.director-bottom-grid{display:grid;grid-template-columns:1.45fr 1fr;gap:21px}
+.director-panel{border-radius:17px;background:white;padding:22px 24px;box-shadow:0 3px 12px #3223100b}
+.director-panel h3{font-size:18px;margin-bottom:16px}
+.director-activity{display:flex;gap:15px;align-items:flex-start;padding:13px 0;border-top:1px solid #eee}
+.director-activity>span{color:#238f4b;font-size:17px}
+.director-activity b{display:block;font-size:14px}
+.director-activity small{display:block;color:#61554b;font-size:12px}
+.director-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.director-shortcuts button{border-radius:12px;background:#fff4e7;border:1px solid #eadbcc;color:#71360b;text-align:left;padding:14px;font-size:13px;font-weight:700}
+@media(max-width:1200px){.director-desktop{grid-template-columns:245px minmax(0,1fr)}.director-desktop .workspace{padding:22px}.director-modules{gap:9px}.director-module{padding:15px 10px}.director-topright{gap:9px}.director-online{display:none}}
+@media(max-width:980px){.director-desktop{display:block}.director-side{display:none}.director-topbar{padding:14px 17px;min-height:74px}.director-mobile-nav{display:flex;position:sticky;top:0;z-index:5}.director-desktop .workspace{padding:16px}.director-modules{grid-template-columns:repeat(3,minmax(0,1fr))}.director-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.director-hero h1{font-size:28px}}
+@media(max-width:580px){.director-topright>span:not(.director-user-initial){display:none}.director-topbar .director-user{display:none}.director-hero{padding:19px;min-height:190px}.director-hero h1{font-size:23px}.director-hero p{font-size:12px}.director-hero-cta{padding:8px;font-size:11px}.director-modules{grid-template-columns:repeat(2,minmax(0,1fr))}.director-module{min-height:139px}.director-bottom-grid{grid-template-columns:1fr}.director-kpi{padding:13px;min-height:105px}}
