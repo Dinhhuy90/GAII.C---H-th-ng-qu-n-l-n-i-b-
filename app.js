@@ -302,7 +302,7 @@ function documentUploadFields(projectId=''){
  <div><label>Chọn Tệp (Tối Đa 5 Tệp)</label><input type="file" name="documents" accept=".pdf,.dwg,.dxf,.zip,.rar,.doc,.docx,.xls,.xlsx" multiple></div>
  </div>
  <p class="muted">Mỗi ảnh hoặc tệp tối đa 10 MB. Có thể chọn 30 ảnh và 5 tệp trong cùng một lần.</p>
- <label>Liên Kết HTTPS (Dành Cho Tệp Dung Lượng Lớn)</label><input name="document_url" type="url" maxlength="2048" pattern="https://.*" placeholder="https://drive.google.com/...">
+ <label>Liên Kết HTTPS * (Dành Cho Tệp Dung Lượng Lớn)</label><input name="document_url" type="url" maxlength="2048" pattern="https://.*" placeholder="https://drive.google.com/...">
  <p class="muted">Chọn ảnh, chọn tệp, nhập liên kết HTTPS hoặc kết hợp các cách trên.</p>
  <button class="btn primary" type="submit">📤 Lưu Hồ Sơ / Tải Tệp Lên</button></form>`;
 }
