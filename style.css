@@ -397,3 +397,12 @@ details.card.gaiic-collapse form{margin-top:8px}
 .staff-update-content{display:block;flex-basis:100%;overflow-wrap:anywhere;color:#116c34}
 .staff-update-row small{display:block;flex-basis:100%;color:#328452;font-size:11px}
 @media(max-width:520px){.staff-upload-updates{padding:9px 8px 5px}.staff-update-row{font-size:12px;padding:8px}}
+
+/* GAII.C v1.3.18 – dùng biểu tượng có khung ở đầu menu, dưới chỉ ghi phiên bản */
+.director-side .director-logo{display:flex;align-items:center;gap:12px;padding:6px 2px 24px}
+.director-side .director-primary-emblem{flex:0 0 85px;height:94px;display:flex;align-items:center;justify-content:center;border:2px solid #fff;border-radius:18px;background:#98520d;padding:5px}
+.director-side .director-primary-emblem img{display:block;width:100%;height:100%;object-fit:contain;background:none;border:none}
+.director-side .director-logo strong{font-size:25px;white-space:nowrap}
+.director-side .director-logo small{font-size:10px;line-height:1.2}
+.director-side .director-side-footer{width:100%;margin:20px auto 0;padding:9px 3px;text-align:center;border:0;border-top:1px solid #ffffff5c;border-radius:0;background:none}
+.director-side .director-side-footer small{font-family:Arial,sans-serif;font-weight:700;font-size:13px;color:#fff}
