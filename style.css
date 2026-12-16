@@ -226,3 +226,15 @@ input.client-uppercase{text-transform:uppercase;letter-spacing:.15px}
 .director-desktop label,.app-staff label{
  text-transform:capitalize;
 }
+
+/* GAII.C v1.3.6 – ma trận giao việc nhiều nhân viên, ghi chú rộng 70% */
+.task-assignee-panel{margin:13px 0 18px;padding:13px 14px;border:1px solid #e5caaa;border-radius:12px;background:#fffaf3}
+.task-assignee-panel h4{margin:0 0 6px;color:#853f0a;font-size:15px}
+.task-assignment-table{min-width:540px;width:max-content;max-width:none;margin:0}
+.task-assignment-table th,.task-assignment-table td{text-align:center;padding:8px 12px;white-space:nowrap}
+.task-assignment-table .task-employee-name{text-align:left;min-width:190px}
+.task-assignment-table input[type=checkbox]{width:18px;height:18px;accent-color:#994A07;cursor:pointer;vertical-align:middle}
+.task-draft-note-editor{width:70%;max-width:70%;margin-left:66px}
+.task-draft-note-editor textarea{width:100%}
+.task-draft-note-preview{max-width:70%}
+@media(max-width:520px){.task-draft-note-editor{margin-left:51px;width:70%;max-width:70%}.task-draft-note-preview{max-width:70%}}
