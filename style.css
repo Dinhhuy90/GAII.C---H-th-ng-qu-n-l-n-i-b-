@@ -332,3 +332,14 @@ input.client-uppercase{text-transform:uppercase;letter-spacing:.15px}
  width:100%!important;
  max-width:100%!important;
 }
+
+/* GAII.C v1.3.13 – đầu mục nhân viên và hồ sơ có mũi tên thu gọn */
+.gaiic-collapse{min-width:0}
+.gaiic-collapse>summary{list-style:none;display:flex;align-items:center;gap:8px;cursor:pointer;font-family:Arial,sans-serif;font-size:16px;font-weight:700;color:#6a3308;padding:11px 0;user-select:none}
+.gaiic-collapse>summary::-webkit-details-marker{display:none}
+.gaiic-collapse>summary .collapse-arrow{margin-left:auto;font-size:21px;line-height:1;display:inline-block;transform:rotate(-90deg);transition:transform .2s ease}
+.gaiic-collapse[open]>summary .collapse-arrow{transform:rotate(0deg)}
+.gaiic-collapse>.collapse-content{padding-top:8px}
+.gaiic-collapse .personnel-card{margin:8px 0}
+details.card.gaiic-collapse{padding-top:6px;padding-bottom:14px}
+details.card.gaiic-collapse form{margin-top:8px}
