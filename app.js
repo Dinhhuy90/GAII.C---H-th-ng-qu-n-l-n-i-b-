@@ -429,8 +429,13 @@ case 'taskForm':{
  if(!rows.length||rows.length>50)throw Error('Cần có từ 1 đến 50 đầu việc.');
  const items=rows.map(row=>({content:row.querySelector('[name=task_item_content]').value.trim(),manager_note:row.querySelector('[name=task_item_note]').value.trim()}));
  if(items.some(item=>!item.content))throw Error('Mỗi đầu việc phải có nội dung.');
+ const selectedStaff=[...form.querySelectorAll('#taskStaffChecklist input[data-staff-choice]:checked')].map(x=>x.dataset.staffChoice);
+ if(!selectedStaff.length)throw Error('Anh cần tích chọn ít nhất một nhân viên trong danh sách Nhân Viên.');
  const checks=[...form.querySelectorAll('#taskAssignmentGrid input[data-task-employee]:checked')];
- if(!checks.length)throw Error('Anh cần chọn nhân viên và tích ít nhất một đầu việc cho mỗi nhân viên được giao.');
+ if(!checks.length)throw Error('Anh cần tích chọn đầu việc 01, 02, 03... cho từng nhân viên.');
+ const hasTasks=new Set(checks.map(x=>x.dataset.taskEmployee));
+ const withoutTasks=selectedStaff.filter(id=>!hasTasks.has(id));
+ if(withoutTasks.length)throw Error('Còn nhân viên chưa được tích đầu việc: '+withoutTasks.map(id=>state.profiles.find(p=>p.id===id)?.full_name||'Nhân viên').join(', '));
  const allowed=new Set(state.members.filter(m=>m.project_id===project_id).map(m=>m.user_id));
  const active=new Set(state.profiles.filter(p=>p.role==='employee'&&p.is_active).map(p=>p.id));
  const keys=new Set();
