@@ -343,3 +343,21 @@ input.client-uppercase{text-transform:uppercase;letter-spacing:.15px}
 .gaiic-collapse .personnel-card{margin:8px 0}
 details.card.gaiic-collapse{padding-top:6px;padding-bottom:14px}
 details.card.gaiic-collapse form{margin-top:8px}
+
+/* GAII.C v1.3.14 – tạo công trình gọn ba ô trên một dòng */
+#projectForm .project-identity-grid{display:grid;grid-template-columns:minmax(125px,.65fr) minmax(170px,1.4fr) minmax(165px,1fr);gap:12px;align-items:end}
+#projectForm .project-location-grid{display:grid;grid-template-columns:minmax(155px,.85fr) minmax(165px,.95fr) minmax(190px,1.5fr);gap:12px;align-items:end}
+#projectForm .project-category-grid{display:grid;grid-template-columns:minmax(170px,.6fr) minmax(220px,1.4fr);gap:12px;align-items:end}
+#projectForm .project-identity-grid>div,#projectForm .project-location-grid>div,#projectForm .project-category-grid>div{min-width:0}
+#projectForm :is(input:not([type=checkbox]),select){height:37px;min-height:37px;padding:6px 9px;font-size:13px;border-radius:8px}
+#projectForm label,#projectDetailEditForm .project-other-category label{margin-top:8px;font-size:12px}
+#projectForm [name=notes]{height:58px;min-height:58px;resize:vertical;font-size:13px}
+.project-other-category[hidden]{display:none!important}
+#projectForm .project-permissions{margin:12px 0 7px}
+#projectForm .project-permission-list{display:flex;flex-wrap:wrap;gap:7px 12px;padding:9px 11px;border:1px solid #e4d2bf;border-radius:8px;background:#fffaf4}
+#projectForm .project-permission-item{display:inline-flex;align-items:center;gap:6px;margin:0!important;padding:5px 8px;border-radius:7px;background:white;border:1px solid #ead6c4;font-weight:400;cursor:pointer;white-space:nowrap}
+#projectForm .project-permission-item input[type=checkbox]{width:16px;height:16px;min-width:16px;margin:0;accent-color:#994A07;cursor:pointer}
+#projectForm .project-permission-item b{font-size:12px;color:#934503}
+#projectForm .project-permission-item span{font-size:12px}
+@media(max-width:850px){#projectForm .project-identity-grid{grid-template-columns:1fr 1fr}#projectForm .project-location-grid{grid-template-columns:1fr 1fr}#projectForm .project-category-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){#projectForm .project-identity-grid,#projectForm .project-location-grid,#projectForm .project-category-grid{grid-template-columns:1fr}}
