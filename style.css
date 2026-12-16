@@ -187,3 +187,10 @@ body.staff-entry{background:var(--bg)}
 .document-list-item{margin:7px 0;padding:10px;overflow-wrap:anywhere}
 .employee-project-line .employee-code-button{margin-right:10px}
 @media(max-width:820px){.director-topbar{top:0}.director-mobile-nav{top:74px}.gaiic-doc-grids{grid-template-columns:1fr}.gaiic-table{min-width:780px}}
+
+/* GAII.C v1.3.3 – multi-line task assignment */
+.task-draft-row{padding:13px 15px;margin:10px 0;background:#fffaf2;border:1px solid #e6cbaa;border-radius:12px}
+.task-draft-row .task-draft-number{color:#994A07;font-size:15px}
+.task-draft-row .row{justify-content:space-between}
+.task-draft-row textarea{min-height:62px;resize:vertical}
+.task-draft-row label{font-size:13px}
