@@ -144,3 +144,15 @@ body.staff-entry{background:var(--bg)}
 .employee-code-button{padding:4px 9px;border-radius:7px;background:#fff0da;border:1px solid #daa56a;color:#854308;font-size:12px;font-weight:700;display:inline-block}
 .employee-code-button:hover{text-decoration:underline;background:#ffdfbb}
 @media(max-width:580px){.director-hero-mark{width:105px;right:11%;top:15%;}.director-hero-mark img{width:100px}.personnel-card{padding:12px}.employee-project-line{align-items:flex-start}}
+
+/* GAII.C v1.3.0 – official white angular symbol, no white panel or GC watermark */
+.brand img,.director-logo img,.director-side-footer img,.staff-avatar-fallback img,.staff-head-row .brand img{
+ background:transparent!important;
+ background-color:transparent!important;
+ border:0!important;
+ border-radius:0!important;
+ box-shadow:none!important;
+ object-fit:contain!important;
+}
+.director-logo img{width:59px;height:69px;padding:0}
+.director-hero-mark{display:none!important}
