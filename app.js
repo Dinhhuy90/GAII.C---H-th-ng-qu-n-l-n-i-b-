@@ -158,12 +158,13 @@ function managerProjectDetail(){
 }
 function managerTasks(){
  const sorted=state.tasks.slice().sort((a,b)=>new Date(a.assigned_at)-new Date(b.assigned_at));
- return `<div class="card"><h3>📋 Giao việc mới</h3><p class="muted">Thời điểm gửi việc do máy chủ tự ghi nhận. Mỗi công việc một dòng, tự đánh STT.</p><form id="taskForm"><div class="two"><div><label>Công trình *</label><select name="project_id" id="taskProjectSelection" required>${projectOptions()}</select></div><div><label>Phân quyền / Nhân viên nhận *</label><select name="assigned_to" id="taskEmployeeSelection" required><option value="">Chọn công trình trước</option></select></div></div><label>Danh sách đầu việc *</label><p class="muted">Mỗi đầu việc là một dòng có STT tự tăng. Bấm “+ Thêm nội dung” để tạo việc tiếp theo. Mỗi dòng sẽ thành một công việc riêng trên App nhân viên.</p><div id="taskDraftItems"></div><button class="btn" type="button" data-action="add-task-line" style="margin:8px 0 14px">＋ Thêm nội dung</button><button class="btn primary" type="submit">📨 Gửi toàn bộ đầu việc – Ghi giờ hệ thống</button></form></div>
+ return `<div class="card"><h3>📋 Giao việc mới</h3><p class="muted">Thời điểm gửi việc do máy chủ tự ghi nhận. Mỗi công việc một dòng, tự đánh STT.</p><form id="taskForm"><label>Công trình *</label><select name="project_id" id="taskProjectSelection" required>${projectOptions()}</select><label>Danh sách đầu việc *</label><p class="muted">Mỗi đầu việc là một dòng có STT tự tăng. Bấm “+ Thêm nội dung” để tạo việc tiếp theo. Mỗi dòng sẽ thành một công việc riêng trên App nhân viên.</p><div id="taskDraftItems"></div><button class="btn" type="button" data-action="add-task-line" style="margin:8px 0 14px">＋ Thêm nội dung</button><div class="task-assignee-panel"><h4>Phân Quyền Công Việc Theo Từng Nhân Viên *</h4><p class="muted">Tích chọn tại giao điểm giữa nhân viên và đầu việc. Chọn “Tất cả” để giao toàn bộ, hoặc chọn riêng đầu việc 01, 02, 03… Một công việc giao cho nhiều nhân viên được theo dõi riêng từng người.</p><div id="taskAssignmentGrid" class="table-scroll"></div></div><button class="btn primary" type="submit">📨 Gửi Việc Cho Các Nhân Viên Đã Chọn</button></form></div>
  <div class="card"><h3>Danh sách giao việc</h3><div class="table-scroll"><table class="gaiic-table"><thead><tr><th>STT</th><th>Nội dung</th><th>Ghi chú</th><th>Phân quyền / Nhân viên</th><th>Giờ gửi</th><th>Đã xem</th><th>Trạng thái · Giờ phản hồi</th></tr></thead><tbody>${sorted.map((t,i)=>{const feedback=state.updates.filter(u=>u.task_id===t.id).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at))[0];return `<tr><td>${String(i+1).padStart(2,'0')}</td><td><b>${esc(t.content)}</b><p class="muted">${esc(projectName(t.project_id))}</p></td><td>${esc(t.manager_note||'—')}</td><td>${employeeCodeButton(t.assigned_to)}<br>${esc(profileName(t.assigned_to))}</td><td>${prettyTime(t.assigned_at)}</td><td><span class="read-status ${t.viewed_at?'is-read':'unread'}">${t.viewed_at?'🟢 Đã xem':'🔴 Chưa xem'}</span><div class="muted">${t.viewed_at?prettyTime(t.viewed_at):'—'}</div></td><td><b>${esc(feedback?.status||'Chưa xong')}</b><div class="muted">${feedback?prettyTime(feedback.created_at):'Chưa phản hồi'}</div><p>${esc(feedback?.note||'')}</p></td></tr>`}).join('')||'<tr><td colspan="7">Chưa giao việc.</td></tr>'}</tbody></table></div></div>`;
 }
 function renumberTaskDraftItems(){
  const rows=[...document.querySelectorAll('#taskDraftItems .task-draft-row')];
  for(let i=0;i<rows.length;i++)rows[i].querySelector('.task-draft-number').textContent='STT '+String(i+1).padStart(2,'0');
+ updateTaskRecipients();
 }
 function addTaskDraftItem(content='',note=''){
  const parent=$('taskDraftItems');if(!parent)return;
@@ -176,10 +177,31 @@ function addTaskDraftItem(content='',note=''){
  parent.appendChild(row);renumberTaskDraftItems();
 }
 function updateTaskRecipients(){
- const project=$('taskProjectSelection'),employee=$('taskEmployeeSelection');if(!project||!employee)return;
- const ids=state.members.filter(m=>m.project_id===project.value).map(m=>m.user_id);
- const people=state.profiles.filter(p=>ids.includes(p.id)&&p.is_active&&p.role==='employee');
- employee.innerHTML=option([['','Chọn nhân viên'],...people.map(p=>[p.id,(p.employee_code||'')+' – '+(p.full_name||p.phone||'')])]);
+ const project=$('taskProjectSelection'),grid=$('taskAssignmentGrid');if(!project||!grid)return;
+ const previous=new Map();
+ grid.querySelectorAll('input[data-task-employee][data-task-number]').forEach(x=>{
+   if(x.checked)previous.set(x.dataset.taskEmployee+':'+x.dataset.taskNumber,true);
+ });
+ const ids=new Set(state.members.filter(m=>m.project_id===project.value).map(m=>m.user_id));
+ const employees=state.profiles.filter(p=>ids.has(p.id)&&p.is_active&&p.role==='employee')
+   .sort((a,b)=>(a.employee_code||'').localeCompare(b.employee_code||''));
+ const jobs=[...document.querySelectorAll('#taskDraftItems .task-draft-row')];
+ if(!employees.length){grid.innerHTML='<p class="muted">Chưa có nhân viên được cấp quyền công trình này. Vào Nhân Viên Và Phân Quyền để cấp quyền trước.</p>';return;}
+ if(!jobs.length){grid.innerHTML='<p class="muted">Hãy thêm ít nhất một đầu việc.</p>';return;}
+ const h=jobs.map((_,i)=>'<th>Việc '+String(i+1).padStart(2,'0')+'</th>').join('');
+ const cells=employees.map(p=>{
+   const boxes=jobs.map((_,i)=>{
+     const checked=previous.has(p.id+':'+i)?'checked':'';
+     return '<td><input type="checkbox" data-task-employee="'+esc(p.id)+'" data-task-number="'+i+'" aria-label="Giao việc '+(i+1)+' cho '+esc(p.full_name||'Nhân viên')+'" '+checked+'></td>';
+   }).join('');
+   return '<tr><td class="task-employee-name"><b>'+esc(p.employee_code||'')+'</b> · '+esc(p.full_name||'Nhân viên')+'</td><td><input type="checkbox" class="task-assign-all" data-employee="'+esc(p.id)+'" aria-label="Giao tất cả đầu việc cho '+esc(p.full_name||'Nhân viên')+'"></td>'+cells+'</tr>';
+ }).join('');
+ grid.innerHTML='<table class="gaiic-table task-assignment-table"><thead><tr><th>Nhân viên</th><th>Tất cả</th>'+h+'</tr></thead><tbody>'+cells+'</tbody></table>';
+ grid.querySelectorAll('input.task-assign-all').forEach(all=>{
+   const boxes=[...grid.querySelectorAll('input[data-task-employee="'+all.dataset.employee+'"]')];
+   all.checked=boxes.length>0&&boxes.every(x=>x.checked);
+   all.indeterminate=boxes.some(x=>x.checked)&&!all.checked;
+ });
 }
 function managerMaterials(){
  let totals={};
@@ -384,16 +406,27 @@ case 'projectEditForm':{
 
 case 'taskForm':{
  if(!state.manager)throw Error('Chỉ Ban quản lý được giao việc.');
- const project_id=v('project_id'),assigned_to=v('assigned_to');
- if(!state.members.some(m=>m.project_id===project_id&&m.user_id===assigned_to))throw Error('Nhân viên chưa được cấp quyền công trình này.');
+ const project_id=v('project_id');
  const rows=[...form.querySelectorAll('#taskDraftItems .task-draft-row')];
  if(!rows.length||rows.length>50)throw Error('Cần có từ 1 đến 50 đầu việc.');
  const items=rows.map(row=>({content:row.querySelector('[name=task_item_content]').value.trim(),manager_note:row.querySelector('[name=task_item_note]').value.trim()}));
  if(items.some(item=>!item.content))throw Error('Mỗi đầu việc phải có nội dung.');
- const payload=items.map((item)=>({project_id,assigned_to,created_by:state.user.id,content:item.content,manager_note:item.manager_note,status:'Chưa thực hiện'}));
+ const checks=[...form.querySelectorAll('#taskAssignmentGrid input[data-task-employee]:checked')];
+ if(!checks.length)throw Error('Hãy tích chọn ít nhất một đầu việc cho một nhân viên.');
+ const allowed=new Set(state.members.filter(m=>m.project_id===project_id).map(m=>m.user_id));
+ const active=new Set(state.profiles.filter(p=>p.role==='employee'&&p.is_active).map(p=>p.id));
+ const keys=new Set();
+ const payload=checks.map(checkbox=>{
+   const assigned_to=checkbox.dataset.taskEmployee,position=Number(checkbox.dataset.taskNumber);
+   if(!allowed.has(assigned_to)||!active.has(assigned_to))throw Error('Nhân viên chưa được cấp quyền công trình hoặc đã bị vô hiệu hóa.');
+   if(!Number.isInteger(position)||!items[position])throw Error('Lựa chọn đầu việc không hợp lệ.');
+   const key=assigned_to+':'+position;if(keys.has(key))throw Error('Một đầu việc không được giao trùng cho cùng nhân viên.');keys.add(key);
+   return {project_id,assigned_to,created_by:state.user.id,content:items[position].content,manager_note:items[position].manager_note,status:'Chưa thực hiện'};
+ });
+ if(payload.length>500)throw Error('Tối đa 500 lượt giao việc một lần.');
  const {error}=await state.sb.from('tasks').insert(payload);
  if(error)throw error;
- message('Đã giao '+payload.length+' đầu việc riêng biệt, đánh STT tự động và ghi giờ máy chủ.');break;
+ message('Đã giao '+payload.length+' lượt công việc cho '+new Set(payload.map(x=>x.assigned_to)).size+' nhân viên. Mỗi người theo dõi trạng thái riêng.');break;
 }
 case 'taskUpdateForm':{
  if(v('status')==='Chưa xong'&&!v('note'))throw Error('Cần ghi chú vì sao công việc chưa xong.');
@@ -519,6 +552,17 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('submit',onSubmit);
 document.addEventListener('click',onClick);
-document.addEventListener('change',e=>{if(e.target.id==='taskAnswerStatus'){const notes=$('taskAnswerNote');if(notes){notes.hidden=e.target.value==='Hoàn thành';const note=notes.querySelector('textarea');if(note)note.required=e.target.value!=='Hoàn thành'}}if(e.target.id==='materialProject')updateReceipts();if(e.target.id==='directorMaterialProjectFilter'){state.materialProjectFilter=e.target.value;render();}if(e.target.id==='warehouseProject')updateWarehouseKeeper();if(e.target.id==='taskProjectSelection')updateTaskRecipients();if(e.target.name==='unit'){let a=document.querySelector('[name=other_unit]');if(a)a.style.display=e.target.value==='khác'?'block':'none'} });
+document.addEventListener('change',e=>{if(e.target.id==='taskAnswerStatus'){const notes=$('taskAnswerNote');if(notes){notes.hidden=e.target.value==='Hoàn thành';const note=notes.querySelector('textarea');if(note)note.required=e.target.value!=='Hoàn thành'}}if(e.target.id==='materialProject')updateReceipts();if(e.target.id==='directorMaterialProjectFilter'){state.materialProjectFilter=e.target.value;render();}if(e.target.id==='warehouseProject')updateWarehouseKeeper();if(e.target.id==='taskProjectSelection'){const grid=$('taskAssignmentGrid');if(grid)grid.innerHTML='';updateTaskRecipients();}
+if(e.target.matches('#taskAssignmentGrid .task-assign-all')){
+ const employee=e.target.dataset.employee;
+ document.querySelectorAll('#taskAssignmentGrid input[data-task-employee="'+employee+'"]').forEach(x=>{x.checked=e.target.checked});
+ e.target.indeterminate=false;
+}
+if(e.target.matches('#taskAssignmentGrid input[data-task-employee]')){
+ const employee=e.target.dataset.taskEmployee;
+ const boxes=[...document.querySelectorAll('#taskAssignmentGrid input[data-task-employee="'+employee+'"]')];
+ const all=document.querySelector('#taskAssignmentGrid .task-assign-all[data-employee="'+employee+'"]');
+ if(all){all.checked=boxes.length>0&&boxes.every(x=>x.checked);all.indeterminate=boxes.some(x=>x.checked)&&!all.checked}
+}if(e.target.name==='unit'){let a=document.querySelector('[name=other_unit]');if(a)a.style.display=e.target.value==='khác'?'block':'none'} });
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pollTaskSignals().catch(()=>{})});
 init().catch(e=>{$('app').innerHTML=`<div class="auth"><h2>Không thể khởi động</h2><p class="error">${esc(e.message)}</p><button class="btn" onclick="location.reload()">Tải lại</button></div>`});
