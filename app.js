@@ -116,7 +116,7 @@ function managerView(){if(state.view==='manager-detail')return managerProjectDet
 let labels=Object.fromEntries(managerSections.map(x=>[x[0],x[1]]));return `<h2>${labels[state.view]||'Quản lý'}</h2>`+({tasks:managerTasks,projects:managerProjects,materials:managerMaterials,reports:managerReports,leaves:managerLeaves,requests:managerRequests,docs:managerDocs,profiles:managerProfiles,management:managerManagement,notifications:staffNotifications,profile:staffProfile}[state.view]||managerProjects)()}
 function projectDocumentLinks(id,kind){
  const rows=state.docs.filter(d=>d.project_id===id&&(!kind||d.kind===kind));
- return rows.map(d=>`<div class="item document-list-item"><b>${esc(d.title)}</b><small class="muted"> · ${prettyTime(d.created_at)}</small> ${d.document_url?.startsWith('storage:')?`<button type="button" class="btn small" data-action="view-project-document" data-id="${esc(d.id)}">📂 Mở hồ sơ</button>`:`<a href="${esc(d.document_url)}" target="_blank" rel="noopener noreferrer">Mở ↗</a>`}</div>`).join('')||'<p class="muted">Chưa có hồ sơ.</p>';
+ return rows.map(d=>`<div class="item document-list-item"><b>${esc(d.title)}</b><small class="muted"> · ${prettyTime(d.created_at)}</small> ${(d.document_url?.startsWith('storage:')||d.document_url?.startsWith('storage-project:'))?`<button type="button" class="btn small" data-action="view-project-document" data-id="${esc(d.id)}">📂 Mở hồ sơ</button>`:`<a href="${esc(d.document_url)}" target="_blank" rel="noopener noreferrer">Mở ↗</a>`}</div>`).join('')||'<p class="muted">Chưa có hồ sơ.</p>';
 }
 function managerProjects(){
  const projects=state.projects.slice().sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
@@ -208,6 +208,16 @@ async function save(table,row){let q=await state.sb.from(table).insert(row).sele
 async function update(table,row,id){const q=await state.sb.from(table).update(row).eq('id',id).select().single();if(q.error)throw q.error;return q.data}
 async function refresh(){await load();render()}
 async function uploadFile(file,folder){if(!file)return null;if(file.size>10*1024*1024)throw Error('Mỗi ảnh tối đa 10 MB');let ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'');let path=`${state.user.id}/${folder}/${crypto.randomUUID()}.${ext}`;let {error}=await state.sb.storage.from('gaiic-reports').upload(path,file,{upsert:false,contentType:file.type||'application/octet-stream'});if(error)throw error;return path}
+async function uploadProjectDocument(file,projectId){
+ if(!state.manager)throw Error('Chỉ Ban quản lý được tải hồ sơ.');
+ if(!state.projects.some(p=>p.id===projectId))throw Error('Công trình không hợp lệ.');
+ if(file.size>10*1024*1024)throw Error('Tệp tối đa 10 MB.');
+ const ext=(file.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,'');
+ const path=projectId+'/'+crypto.randomUUID()+'.'+ext;
+ const {error}=await state.sb.storage.from('gaiic-project-files').upload(path,file,{upsert:false,contentType:file.type||'application/octet-stream'});
+ if(error)throw error;
+ return path;
+}
 function readTeams(f){let teams=[];f.querySelectorAll('.team').forEach(d=>{let name=d.querySelector('[name=team_name]').value.trim(),phone=d.querySelector('[name=team_phone]').value.trim(),cat=d.querySelector('[name=team_category]').value,work=d.querySelector('[name=team_work]').value.trim(),problems=d.querySelector('[name=team_problems]').value.trim();if(name||work)teams.push({name,phone,cat,work,problems})});if(!teams.length)throw Error('Cần ít nhất một tổ đội');if(teams.some(x=>!x.name||!x.work))throw Error('Nhập tên và nội dung triển khai của từng tổ đội');return teams}
 function findBalance(receipt){let out=state.materials.filter(x=>x.kind==='out' && x.linked_receipt_id===receipt.id).reduce((s,x)=>s+Number(x.quantity),0);return Number(receipt.quantity)-out}
 function updateReceipts(){let p=$('materialProject'),sel=$('materialReceipt');if(!p||!sel)return;let receipts=state.materials.filter(x=>x.project_id===p.value&&x.kind==='in'&&findBalance(x)>0);sel.innerHTML=option([['','Chọn phiếu nhập'],...receipts.map(x=>[x.id,`${x.material_name}: còn ${findBalance(x)} ${x.unit} (${prettyDate(x.movement_date)})`])]);$('materialBalance').textContent='Chọn phiếu nhập còn tồn ở trên để xuất. Nếu không có, hãy kiểm tra công trình và vật tư đã nhập.'}
@@ -303,8 +313,8 @@ case 'documentUploadForm':{
  const supported=['pdf','dwg','dxf','zip','rar','jpg','jpeg','png','webp','doc','docx','xls','xlsx'];
  const extension=(file.name.split('.').pop()||'').toLowerCase();
  if(!supported.includes(extension))throw Error('Định dạng chưa hỗ trợ.');
- const path=await uploadFile(file,'project-documents');
- await save('project_documents',{project_id:v('project_id'),kind:v('kind'),title:v('title'),document_url:'storage:'+path,uploaded_by:state.user.id});
+ const path=await uploadProjectDocument(file,v('project_id'));
+ await save('project_documents',{project_id:v('project_id'),kind:v('kind'),title:v('title'),document_url:'storage-project:'+path,uploaded_by:state.user.id});
  break;
 }
 case 'projectEditForm':{
@@ -398,7 +408,23 @@ case 'prepare-warehouse':{
 }
 case 'activate-staff':{if(state.profile?.role!=='director')throw Error('Chỉ Giám đốc được kích hoạt tài khoản.');let person=state.profiles.find(p=>p.id===id);if(!person||person.role!=='employee')throw Error('Không tìm thấy nhân viên.');let result=await staffAdmin('activate',{user_id:id});message('Đã kích hoạt đăng nhập không SMS cho '+(person.full_name||result.phone)+'. Nhân viên dùng mật khẩu tạm đã cấp để đăng nhập.');return}
 case 'reset-staff':{if(state.profile?.role!=='director')throw Error('Chỉ Giám đốc được đặt lại mật khẩu.');const person=state.profiles.find(p=>p.id===id);if(!person||person.role!=='employee')throw Error('Không phải tài khoản nhân viên hợp lệ.');if(!window.confirm('Cấp mật khẩu tạm mới cho '+(person.full_name||person.phone)+'? Mật khẩu cũ sẽ không còn dùng được.'))return;let result=await staffAdmin('reset',{user_id:id});oneTimePassword(result,'reset');return}
-case 'export-backup':{const data={profile:{full_name:state.profile.full_name,phone:state.profile.phone,email:state.user.email},notes:state.notes.filter(n=>n.user_id===state.user.id),leave_requests:state.leaves.filter(n=>n.employee_id===state.user.id),reports:state.reports.filter(n=>n.author_id===state.user.id)};let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='GAIIC_sao_luu_'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);break}case 'signout':await state.sb.auth.signOut();showLogin();break;case 'add-team':addTeam();break;case 'edit-task':await showTaskEditor(id);await load();render();return;case 'close-overlay':$('overlay')?.remove();break;case 'read-notification':await update('user_notifications',{is_read:true},id);await refresh();break;case 'review-report':{let reason=b.dataset.status==='returned'?(prompt('Lý do yêu cầu sửa báo cáo:')||'Cần bổ sung'):null;await update('field_reports',{status:b.dataset.status,review_reason:reason,reviewed_by:state.user.id,reviewed_at:new Date().toISOString()},id);await refresh();break}case 'approve-leave':{let comment=prompt('Ý kiến của Ban quản lý (có thể để trống):')||'';await update('leave_requests',{status:b.dataset.status,manager_comment:comment,reviewed_by:state.user.id,reviewed_at:new Date().toISOString()},id);await refresh();break}case 'answer-request':{let response=prompt('Nội dung phản hồi hồ sơ:');if(response===null)return;await update('information_requests',{status:'da_phan_hoi',response},id);await refresh();break}case 'view-project-document':{const d=state.docs.find(x=>x.id===id);if(!d)throw Error('Hồ sơ không tồn tại.');if(d.document_url?.startsWith('storage:')){const {data,error}=await state.sb.storage.from('gaiic-reports').createSignedUrl(d.document_url.slice(8),120);if(error)throw error;window.open(data.signedUrl,'_blank','noopener,noreferrer')}else{const url=new URL(d.document_url);if(url.protocol!=='https:')throw Error('Liên kết không hợp lệ.');window.open(url.href,'_blank','noopener,noreferrer')}return;}
+case 'export-backup':{const data={profile:{full_name:state.profile.full_name,phone:state.profile.phone,email:state.user.email},notes:state.notes.filter(n=>n.user_id===state.user.id),leave_requests:state.leaves.filter(n=>n.employee_id===state.user.id),reports:state.reports.filter(n=>n.author_id===state.user.id)};let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='GAIIC_sao_luu_'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);break}case 'signout':await state.sb.auth.signOut();showLogin();break;case 'add-team':addTeam();break;case 'edit-task':await showTaskEditor(id);await load();render();return;case 'close-overlay':$('overlay')?.remove();break;case 'read-notification':await update('user_notifications',{is_read:true},id);await refresh();break;case 'review-report':{let reason=b.dataset.status==='returned'?(prompt('Lý do yêu cầu sửa báo cáo:')||'Cần bổ sung'):null;await update('field_reports',{status:b.dataset.status,review_reason:reason,reviewed_by:state.user.id,reviewed_at:new Date().toISOString()},id);await refresh();break}case 'approve-leave':{let comment=prompt('Ý kiến của Ban quản lý (có thể để trống):')||'';await update('leave_requests',{status:b.dataset.status,manager_comment:comment,reviewed_by:state.user.id,reviewed_at:new Date().toISOString()},id);await refresh();break}case 'answer-request':{let response=prompt('Nội dung phản hồi hồ sơ:');if(response===null)return;await update('information_requests',{status:'da_phan_hoi',response},id);await refresh();break}case 'view-project-document':{
+ const d=state.docs.find(x=>x.id===id);if(!d)throw Error('Hồ sơ không tồn tại.');
+ const urlString=String(d.document_url||'');
+ if(urlString.startsWith('storage-project:')||urlString.startsWith('storage:')){
+  const isProject=urlString.startsWith('storage-project:');
+  const bucket=isProject?'gaiic-project-files':'gaiic-reports';
+  const path=isProject?urlString.slice('storage-project:'.length):urlString.slice(8);
+  const {data,error}=await state.sb.storage.from(bucket).createSignedUrl(path,120);
+  if(error)throw error;
+  window.open(data.signedUrl,'_blank','noopener,noreferrer');
+ }else{
+  const url=new URL(urlString);
+  if(url.protocol!=='https:')throw Error('Liên kết không hợp lệ.');
+  window.open(url.href,'_blank','noopener,noreferrer');
+ }
+ return;
+}
 case 'view-photo':{let {data,error}=await state.sb.storage.from('gaiic-reports').createSignedUrl(b.dataset.path,90);if(error)throw error;window.open(data.signedUrl,'_blank','noopener,noreferrer');break}case 'reschedule':{let t=prompt('Ngày giờ mới theo định dạng YYYY-MM-DD HH:MM');if(!t)return;let z=new Date(t.replace(' ','T'));if(!Number.isFinite(z.getTime()))throw Error('Ngày giờ không đúng');await update('personal_notes',{remind_at:z.toISOString(),note_date:t.slice(0,10)},id);await refresh();break}case 'ack-note':{await update('personal_notes',{completed:true},id);$('overlay')?.remove();await refresh();break}case 'snooze-note':{let n=state.notes.find(x=>x.id===id);let interval=Number(n.repeat_rule?.interval_minutes||5),times=Number(n.repeat_rule?.times||1);let done=Number(n.repeat_rule?.sent||1);if(done>=times){$('overlay')?.remove();message('Đã đủ số lần nhắc; ghi chú chưa hoàn thành');return}await update('personal_notes',{remind_at:new Date(Date.now()+interval*60000).toISOString(),repeat_rule:{...n.repeat_rule,sent:done+1}},id);$('overlay')?.remove();await refresh();break}}}catch(ex){err(ex)}}
 document.addEventListener('submit',onSubmit);
 document.addEventListener('click',onClick);
