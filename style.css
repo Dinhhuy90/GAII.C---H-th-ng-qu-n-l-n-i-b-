@@ -194,3 +194,6 @@ body.staff-entry{background:var(--bg)}
 .task-draft-row .row{justify-content:space-between}
 .task-draft-row textarea{min-height:62px;resize:vertical}
 .task-draft-row label{font-size:13px}
+
+/* GAII.C v1.3.3: customer names appear uppercase while typing */
+input.client-uppercase{text-transform:uppercase;letter-spacing:.15px}
