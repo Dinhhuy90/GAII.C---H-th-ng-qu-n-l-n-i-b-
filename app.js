@@ -146,10 +146,12 @@ function staffMaterialsStock(){
   if(!group.has(key))group.set(key,{project_id:m.project_id,name:m.material_name,unit:m.unit,inn:0,out:0});
   group.get(key)[m.kind==='in'?'inn':'out']+=Number(m.quantity);
  }
- return `<div class="card"><h3>📊 Tồn kho – Nhập trừ Xuất</h3><button type="button" class="btn small" data-go="materials-menu">← Xuất / Nhập / Tồn kho</button>
- <div class="table-scroll"><table class="gaiic-table"><thead><tr><th>STT</th><th>Công trình</th><th>Vật tư</th><th>Nhập</th><th>Xuất</th><th>Đơn vị</th><th>Tồn</th></tr></thead><tbody>
- ${[...group.values()].map((m,i)=>`<tr><td>${i+1}</td><td>${esc(projectName(m.project_id))}</td><td>${esc(m.name)}</td><td>${m.inn.toLocaleString('vi-VN')}</td><td>${m.out.toLocaleString('vi-VN')}</td><td>${esc(m.unit)}</td><td><b>${(m.inn-m.out).toLocaleString('vi-VN')}</b></td></tr>`).join('')||'<tr><td colspan="7">Chưa có vật tư.</td></tr>'}</tbody></table></div></div>
- <h3>📦 Các phiếu nhập có thể xuất</h3>${state.materials.filter(x=>x.kind==='in').map(x=>`<div class="item"><b>${esc(x.material_name)}</b> · ${findBalance(x).toLocaleString('vi-VN')} ${esc(x.unit)} còn lại<div class="muted">${esc(projectName(x.project_id))} · ${prettyDate(x.movement_date)} · ${x.source_origin==='web'?'🏬 Kho tổng':'Nhập từ App'}</div></div>`).join('')||'<p class="muted">Chưa có phiếu nhập.</p>'}`;
+ return `<div class="card staff-stock-card"><h3>📊 Tồn kho</h3>
+ <button type="button" class="btn small" data-go="materials-menu" style="margin-bottom:12px">← Xuất / Nhập / Tồn kho</button>
+ <table class="staff-stock-table"><colgroup><col class="stock-col-stt"><col class="stock-col-ct"><col class="stock-col-name"><col class="stock-col-qty"><col class="stock-col-unit"></colgroup>
+ <thead><tr><th>STT</th><th>CT</th><th>Tên</th><th>Khối lượng</th><th>Đơn vị</th></tr></thead>
+ <tbody>${[...group.values()].map((m,i)=>`<tr><td>${i+1}</td><td title="${esc(projectName(m.project_id))}">${esc(state.projects.find(p=>p.id===m.project_id)?.code||'—')}</td><td>${esc(m.name)}</td><td class="stock-qty"><b>${(m.inn-m.out).toLocaleString('vi-VN')}</b></td><td>${esc(m.unit)}</td></tr>`).join('')||'<tr><td colspan="5">Chưa có vật tư.</td></tr>'}</tbody></table>
+ </div>`;
 }
 function staffMaterials(){
  const outbound=state.view==='materials-out';
@@ -1008,7 +1010,7 @@ if(e.target.matches('#taskAssignmentGrid input[data-task-employee]')){
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){pollTaskSignals().catch(()=>{});pollStaffUploadUpdates().catch(()=>{})}});
 // Auto-update: check the published release when launching or returning to the app.
 // Do not interrupt a user actively typing in a form; update on next foreground visit.
-const GAIIC_APP_VERSION='1.3.28';
+const GAIIC_APP_VERSION='1.3.31';
 let gaiicDeferredUpdate=null;
 async function checkGaiicAppVersion(){
  if(document.hidden || !navigator.onLine)return;
