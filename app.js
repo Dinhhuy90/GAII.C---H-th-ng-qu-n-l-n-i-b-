@@ -958,7 +958,7 @@ case 'externalWarehouseForm':{
  const material_name=v('material_name').trim(),quantity=Number(v('quantity'));
  const unit=(v('unit')==='khác'?v('other_unit'):v('unit')).trim();
  const received_date=v('received_date'),note=v('note').trim();
- if(!material_name||material_name.length>200||!Number.isFinite(quantity)||quantity<=0||!unit||unit.length>60||!/^\\d{4}-\\d{2}-\\d{2}$/.test(received_date))throw Error('Thông tin vật tư ngoài chưa hợp lệ.');
+ if(!material_name||material_name.length>200||!Number.isFinite(quantity)||quantity<=0||!unit||unit.length>60||!/^\d{4}-\d{2}-\d{2}$/.test(received_date))throw Error('Thông tin vật tư ngoài chưa hợp lệ.');
  await save('external_warehouse_receipts',{material_name,quantity,unit,received_date,note,created_by:state.user.id});break;
 }
 case 'directorMaterialForm':{
