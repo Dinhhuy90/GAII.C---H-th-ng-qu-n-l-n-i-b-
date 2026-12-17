@@ -361,7 +361,7 @@ function managerMaterials(){
  <p class="muted">Bấm mã nhân viên để xem người thực hiện và giờ ghi nhận chính xác của hệ thống.</p></div>
  <div class="card"><h3>➕ Nhập vật tư vào Kho tổng từ Web</h3><form id="directorMaterialForm">
  <div class="two"><div><label>Công trình sử dụng *</label><select name="project_id" required>${projectOptions()}</select></div><div><label>Tên vật tư *</label><input name="material_name" required maxlength="200"></div>
- <div><label>Khối lượng *</label><input name="quantity" type="number" step="any" min="0.001" required></div><div><label>Đơn vị *</label><select name="unit">${option(unitOptions.map(x=>[x,x]))}</select></div>
+ <div><label>Khối lượng *</label><input name="quantity" type="number" step="any" min="0.001" required></div><div><label>Đơn vị *</label><select name="unit">${option(unitOptions.map(x=>[x,x]))}</select><input name="other_unit" placeholder="Đơn vị khác" style="display:none"></div>
  <div><label>Ngày nhập *</label><input name="movement_date" type="date" value="${today()}" required></div></div>
  <label>Ghi chú</label><textarea name="note" rows="2"></textarea>
  <button class="btn primary" type="submit">📥 Lưu vào Kho tổng</button></form></div>
@@ -640,7 +640,7 @@ function oneTimePassword(result,kind){
 async function onSubmit(e){let form=e.target;if(!form.id)return;e.preventDefault();setBusy(true);try{let d=new FormData(form),v=k=>String(d.get(k)||'').trim();switch(form.id){case 'createStaffForm':{if(state.profile?.role!=='director')throw Error('Chỉ Giám đốc được tạo tài khoản.');let result=await staffAdmin('create',{full_name:v('full_name'),phone:v('phone')});await load();render();oneTimePassword(result,'create');return}
 case 'directorMaterialForm':{
  if(!state.manager)throw Error('Chỉ Ban Quản Lý được nhập Kho tổng.');
- const project_id=v('project_id'),quantity=Number(v('quantity')),unit=v('unit');
+ const project_id=v('project_id'),quantity=Number(v('quantity')),unit=v('unit')==='khác'?v('other_unit'):v('unit');
  if(!state.projects.some(x=>x.id===project_id)||!v('material_name')||!(quantity>0)||!unit)throw Error('Thông tin vật tư chưa hợp lệ.');
  await save('material_movements',{project_id,kind:'in',material_name:v('material_name'),quantity,unit,movement_date:v('movement_date'),note:v('note'),recorded_by:state.user.id,source_origin:'web'});break;
 }
