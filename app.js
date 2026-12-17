@@ -866,4 +866,27 @@ if(e.target.matches('#taskAssignmentGrid input[data-task-employee]')){
  if(all){all.checked=boxes.length>0&&boxes.every(x=>x.checked);all.indeterminate=boxes.some(x=>x.checked)&&!all.checked}
 }if(e.target.name==='unit'){let a=document.querySelector('[name=other_unit]');if(a)a.style.display=e.target.value==='khác'?'block':'none'} });
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){pollTaskSignals().catch(()=>{});pollStaffUploadUpdates().catch(()=>{})}});
+// Auto-update: check the published release when launching or returning to the app.
+// Do not interrupt a user actively typing in a form; update on next foreground visit.
+const GAIIC_APP_VERSION='1.3.24';
+let gaiicDeferredUpdate=null;
+async function checkGaiicAppVersion(){
+ if(document.hidden || !navigator.onLine)return;
+ try{
+  const response=await fetch('./app-version.json?check='+Date.now(),{cache:'no-store'});
+  if(!response.ok)return;
+  const latest=String((await response.json()).version||'');
+  if(!/^\d+\.\d+\.\d+$/.test(latest)||latest===GAIIC_APP_VERSION)return;
+  gaiicDeferredUpdate=latest;
+  const active=document.activeElement;
+  if(active&&active.closest('form')&&['INPUT','TEXTAREA','SELECT'].includes(active.tagName))return;
+  const url=new URL(location.href);
+  url.searchParams.set('v',latest);
+  location.replace(url.href);
+ }catch(e){console.warn('Không thể kiểm tra bản cập nhật:',e)}
+}
+window.addEventListener('focus',()=>{checkGaiicAppVersion()});
+setInterval(checkGaiicAppVersion,60000);
+setTimeout(checkGaiicAppVersion,1200);
+
 init().catch(e=>{$('app').innerHTML=`<div class="auth"><h2>Không thể khởi động</h2><p class="error">${esc(e.message)}</p><button class="btn" onclick="location.reload()">Tải lại</button></div>`});
