@@ -771,3 +771,11 @@ body.staff-entry .auth .gaiic-auth-logo img{
 /* v1.3.61 — staff stock edit ownership */
 .app-staff .gaiic-stock-ownership-note{margin:12px 0 5px;font-size:12px;line-height:1.45}
 .app-staff .staff-stock-table [data-action="stock-edit-request"]:disabled{opacity:.58;cursor:not-allowed}
+
+/* v1.3.62 — editable task assignee dropdown, view-status filter */
+.gaiic-task-tracking-table .gaiic-task-reassign{min-width:175px;max-width:245px;width:100%;font-size:12px;padding:7px 8px;border:1px solid #d7be9e;border-radius:8px;background:#fff}
+.gaiic-task-tracking-table .gaiic-task-reassign:focus{outline:2px solid #995008;outline-offset:1px}
+.gaiic-task-view-status-filter{display:flex;flex-direction:column;gap:6px;font-weight:700;min-width:115px}
+.gaiic-task-view-status-filter select{width:100%;min-width:115px;padding:6px 8px;font-size:12px;background:#fff;color:#533816;border:1px solid #d7be9e;border-radius:7px;font-weight:400}
+.gaiic-task-tracking-table th{vertical-align:middle}
+@media(max-width:650px){.gaiic-task-tracking-table .gaiic-task-reassign{min-width:155px}.gaiic-task-view-status-filter{min-width:105px}}
