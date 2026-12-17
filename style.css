@@ -574,3 +574,26 @@ body.staff-entry .auth .gaiic-auth-logo img{
 .director-staff-update small{color:var(--mute);font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 @media(max-width:900px){.director-staff-updates-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.director-staff-updates{gap:6px}.director-staff-updates-grid{grid-template-columns:1fr 1fr}.director-staff-update{padding:5px;font-size:10px}.director-staff-update small{display:none}.director-staff-update>span{white-space:normal}}
+
+/* v1.3.41 — Single closed folder for all project documents */
+.gaiic-all-documents{border:1px solid #e3d4c0;border-radius:11px;overflow:hidden;background:#fff}
+.gaiic-all-documents>summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;background:#fcf5eb;padding:13px 15px;font-weight:700;color:#704214}
+.gaiic-all-documents>summary::-webkit-details-marker{display:none}
+.gaiic-all-documents>summary small{font-weight:400;color:#74685c}
+.gaiic-folder-hint{margin-left:auto;font-size:12px;color:#8c5d2b;font-weight:400}
+.gaiic-all-documents[open] .gaiic-folder-hint{font-size:0}
+.gaiic-all-documents[open] .gaiic-folder-hint:after{content:"Thu gọn ▴";font-size:12px}
+.gaiic-all-documents>.gaiic-doc-grids{padding:14px}
+.gaiic-doc-upload{padding:6px 14px 16px;border-top:1px solid #eee4da}
+.gaiic-doc-upload h4{margin:10px 0;color:#704214}
+/* Smaller home banner: height follows one logo and its text */
+.director-desktop .director-hero{min-height:0!important;height:auto!important;padding:12px 20px!important;margin-bottom:12px!important;gap:12px}
+.director-desktop .director-brand-heading{gap:11px!important;align-items:center!important}
+.director-desktop .director-home-logo{margin:0!important}
+.director-desktop .director-home-logo img{width:51px!important;height:54px!important;max-height:54px!important}
+.director-desktop .director-hero h1{font-size:clamp(18px,2vw,26px)!important;line-height:1.15!important;margin:2px 0 4px!important}
+.director-desktop .director-hero small{font-size:11px!important;letter-spacing:.2px!important}
+.director-desktop .director-hero p{font-size:11px!important;margin:1px 0 2px!important}
+.director-desktop .director-hero em{font-size:10px!important}
+.director-desktop .director-hero-cta{padding:8px 10px!important;font-size:12px!important}
+@media(max-width:650px){.director-desktop .director-hero{padding:10px 12px!important;align-items:center!important}.director-desktop .director-home-logo img{width:38px!important;height:43px!important}.director-desktop .director-hero h1{font-size:18px!important}.director-desktop .director-hero-cta{font-size:10px!important;padding:6px!important}.director-desktop .director-hero p{display:none}}
