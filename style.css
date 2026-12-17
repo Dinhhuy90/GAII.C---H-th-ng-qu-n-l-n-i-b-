@@ -722,3 +722,15 @@ body.staff-entry .auth .gaiic-auth-logo img{
 .staff-stock-card .staff-stock-table th:last-child,.staff-stock-card .staff-stock-table td:last-child{text-align:center;white-space:nowrap}
 .staff-stock-card .staff-stock-table button:disabled{opacity:.55;cursor:not-allowed}
 @media(max-width:690px){.gaiic-stock-edit-request{margin:7px;padding:9px}.staff-stock-card .table-scroll{overflow-x:auto}.staff-stock-card .staff-stock-table{min-width:560px}}
+
+/* v1.3.56: employee project detail—information first, collapsible contractors, navigation last */
+.staff-detail-card .gaiic-staff-project-info{margin:10px 0 14px;padding:16px 14px;border:1px solid #e3d5c3;border-radius:13px;background:#fff}
+.staff-detail-card .gaiic-staff-project-info h3{margin:0 0 13px;font-size:19px}
+.staff-detail-card .gaiic-staff-project-info p{margin:8px 0;line-height:1.45;overflow-wrap:anywhere}
+.staff-detail-card .gaiic-staff-contractor-folder{margin:10px 0 14px}
+.staff-detail-card .gaiic-staff-contractor-folder>summary{cursor:pointer;display:flex;justify-content:space-between;gap:10px;align-items:center;list-style:none}
+.staff-detail-card .gaiic-staff-contractor-folder>summary::-webkit-details-marker{display:none}
+.staff-detail-card .gaiic-staff-contractor-folder[open]>summary .gaiic-folder-hint{transform:rotate(180deg)}
+.staff-detail-card .gaiic-staff-project-navigation{margin-top:15px}
+.staff-detail-card .gaiic-staff-project-navigation .inline-tab{margin:0 0 12px}
+.staff-detail-card .gaiic-staff-project-navigation #detailContents[hidden]{display:none!important}
