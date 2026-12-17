@@ -145,6 +145,15 @@ function managerView(){if(state.view==='manager-detail')return managerProjectDet
  <div class="director-bottom-grid"><div class="director-panel"><h3>Hoạt động gần đây</h3>${latest.map(r=>`<div class="director-activity"><span>●</span><div><b>${esc(projectName(r.project_id))}</b><small>${prettyDate(r.created_at)} · ${esc(profileName(r.author_id))}</small></div></div>`).join('')||'<p class="muted">Chưa có hoạt động gần đây.</p>'}</div><div class="director-panel"><h3>Truy cập nhanh</h3><div class="director-shortcuts">${[['tasks','↗ Giao việc mới'],['addstaff','↗ Thêm nhân viên'],['reports','↗ Báo cáo hiện trường'],['projects','↗ Danh sách công trình']].map(([v,t])=>`<button data-go="${v}">${t}</button>`).join('')}</div></div></div>`;
 }
 let labels=Object.fromEntries(managerSections.map(x=>[x[0],x[1]]));return `<h2>${labels[state.view]||'Quản lý'}</h2>`+({tasks:managerTasks,projects:managerProjects,materials:managerMaterials,reports:managerReports,leaves:managerLeaves,requests:managerRequests,docs:managerDocs,profiles:managerProfiles,management:managerManagement,notifications:staffNotifications,profile:staffProfile}[state.view]||managerProjects)()}
+function showProjectDocumentPreview(url,title,isImage){
+ $('overlay')?.remove();
+ const box=document.createElement('div');box.id='overlay';
+ Object.assign(box.style,{position:'fixed',zIndex:'90',inset:'0',background:'rgba(0,0,0,.88)',display:'flex',flexDirection:'column',padding:'12px',gap:'12px',overflow:'auto'});
+ box.innerHTML='<div class="row" style="align-items:center;gap:10px;color:white"><strong class="grow" style="overflow-wrap:anywhere">'+esc(title||'Xem hồ sơ')+'</strong><button type="button" class="btn small" data-action="close-overlay">✕ Đóng</button></div>'+
+ (isImage?'<div style="flex:1;min-height:0;display:grid;place-items:center"><img alt="'+esc(title||'Ảnh bản vẽ')+'" style="max-width:100%;max-height:80vh;object-fit:contain;border-radius:8px" src="'+esc(url)+'"></div>':'<p style="color:white">Tệp này không hỗ trợ xem ảnh trực tiếp. Chọn Mở tệp để xem hoặc tải xuống.</p>')+
+ '<a class="btn primary" style="text-align:center;align-self:center" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">↗ Mở tệp</a>';
+ document.body.append(box);
+}
 function projectDocumentLinks(id,kind){
  const rows=state.docs.filter(d=>d.project_id===id&&(!kind||d.kind===kind));
  return rows.map(d=>`<div class="item document-list-item"><b>${esc(d.title)}</b><small class="muted"> · ${prettyTime(d.created_at)}</small> ${(d.document_url?.startsWith('storage:')||d.document_url?.startsWith('storage-project:'))?`<button type="button" class="btn small" data-action="view-project-document" data-id="${esc(d.id)}">📂 Mở hồ sơ</button>`:`<a href="${esc(d.document_url)}" target="_blank" rel="noopener noreferrer">Mở ↗</a>`}</div>`).join('')||'<p class="muted">Chưa có hồ sơ.</p>';
@@ -384,7 +393,7 @@ async function openSampleDrawing(id){
    setTimeout(()=>URL.revokeObjectURL(fileUrl),60000);
  }else{
    const url=new URL(stored);if(url.protocol!=='https:')throw Error('Liên kết không an toàn.');
-   window.open(url.href,'_blank','noopener,noreferrer');
+   showProjectDocumentPreview(url.href,d.title,/\.(?:jpe?g|png|webp|gif|avif|bmp)(?:$|[?#])/i.test(url.pathname));
  }
 }
 function managerDocs(){
@@ -804,7 +813,7 @@ case 'export-backup':{const data={profile:{full_name:state.profile.full_name,pho
   const path=isProject?urlString.slice('storage-project:'.length):urlString.slice(8);
   const {data,error}=await state.sb.storage.from(bucket).createSignedUrl(path,120);
   if(error)throw error;
-  window.open(data.signedUrl,'_blank','noopener,noreferrer');
+  showProjectDocumentPreview(data.signedUrl,d.title,/\.(?:jpe?g|png|webp|gif|avif|bmp)(?:$|[?#])/i.test(path));
  }else{
   const url=new URL(urlString);
   if(url.protocol!=='https:')throw Error('Liên kết không hợp lệ.');
