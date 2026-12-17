@@ -561,3 +561,16 @@ body.staff-entry .auth .gaiic-auth-logo img{
 .project-document-group .document-file-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:8px 4px;border-top:1px solid #f0e8df}
 .project-document-group .document-file-row span{flex:1;min-width:150px;overflow-wrap:anywhere}
 .project-document-group>button{margin-top:8px}
+
+/* v1.3.40 — tiny employee-news strip on director homepage */
+.director-staff-updates{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 12px;margin:0 0 13px;background:#fff;border:1px solid var(--line);border-radius:10px}
+.director-staff-updates-title{font-size:12px;white-space:nowrap;color:var(--ink)}
+.director-staff-updates-grid{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.director-staff-update{min-width:0;display:flex;align-items:center;gap:6px;border:1px solid #eee0d1;background:#fbfaf8;color:var(--ink);padding:5px 8px;border-radius:7px;font-size:11px;text-align:left;min-height:30px}
+.director-staff-update>span{white-space:nowrap}
+.director-staff-update strong{font-size:11px;border-radius:9px;background:#e6e0d7;padding:1px 6px;min-width:19px;text-align:center}
+.director-staff-update.has-new{border-color:#e3b8b3;background:#fff4f1}
+.director-staff-update.has-new strong{background:#b42318;color:#fff}
+.director-staff-update small{color:var(--mute);font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+@media(max-width:900px){.director-staff-updates-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.director-staff-updates{gap:6px}.director-staff-updates-grid{grid-template-columns:1fr 1fr}.director-staff-update{padding:5px;font-size:10px}.director-staff-update small{display:none}.director-staff-update>span{white-space:normal}}
