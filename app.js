@@ -54,7 +54,14 @@ function showRecovery(){
 function showLogin(){state.user=null;$('app').innerHTML=authHtml();standardizeUiCapitalization($('app'));$('authForm').addEventListener('submit',async e=>{e.preventDefault();let f=new FormData(e.target);setBusy(true);let login=String(f.get('login')||'').trim();let phone=normalizePhone(login);if(!login.includes('@')&&!phone){setBusy(false);$('authError').textContent='Hãy nhập số điện thoại Việt Nam gồm 10 chữ số.';return}let credential=login.includes('@')?{email:login.toLowerCase()}:{email:phone.slice(1)+'@staff.gaiic.workers.dev'};let {data,error}=await state.sb.auth.signInWithPassword({...credential,password:String(f.get('password'))});setBusy(false);if(error){$('authError').textContent='Không đăng nhập được. Kiểm tra mật khẩu tạm hoặc yêu cầu Giám đốc bấm Kích hoạt tài khoản cũ / Cấp lại mật khẩu ở trang quản lý. ('+String(error.message||'Lỗi xác thực')+')';return}await start(data.user)});$('forgotPasswordBtn').addEventListener('click',showRecovery);
 }
 
-async function start(user){state.user=user;let {data,error}=await state.sb.from('profiles').select('*').eq('id',user.id).single();if(error||!data||!data.is_active){await state.sb.auth.signOut();$('app').innerHTML='<div class="auth"><h2>Chưa được cấp quyền</h2><p>Liên hệ Ban Giám đốc để kích hoạt tài khoản.</p><button class="btn" id="backLogin">Quay lại đăng nhập</button></div>';$('backLogin').onclick=showLogin;return}state.profile=data;if(data.must_change_password){showPasswordSetup(false);return}state.manager=['director','manager'].includes(data.role);await resolveAvatar();await load();state.view='home';render();try{state.sb.channel('gaiic-live-'+user.id).on('postgres_changes',{event:'*',schema:'public'},async()=>{await load();render()}).subscribe()}catch(e){console.warn(e)}}
+async function start(user){state.user=user;let {data,error}=await state.sb.from('profiles').select('*').eq('id',user.id).single();if(error||!data||!data.is_active){await state.sb.auth.signOut();$('app').innerHTML='<div class="auth"><h2>Chưa được cấp quyền</h2><p>Liên hệ Ban Giám đốc để kích hoạt tài khoản.</p><button class="btn" id="backLogin">Quay lại đăng nhập</button></div>';$('backLogin').onclick=showLogin;return}state.profile=data;if(data.must_change_password){showPasswordSetup(false);return}state.manager=['director','manager'].includes(data.role);await resolveAvatar();await load();state.view='home';render();try{state.sb.channel('gaiic-live-'+user.id).on('postgres_changes',{event:'*',schema:'public'},async()=>{
+ const previouslyKnown=new Set(state.notifications.map(n=>n.id));
+ await load();render();
+ if(!state.manager){
+  const fresh=state.notifications.filter(n=>!n.is_read&&n.link_type==='web_message'&&!previouslyKnown.has(n.id)).sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||'')));
+  if(fresh.length)showIncomingMessage(fresh[0]);
+ }
+}).subscribe()}catch(e){console.warn(e)}}
 async function resolveAvatar(){state.avatarUrl=null;if(!state.profile?.avatar_path)return;let x=await state.sb.storage.from('gaiic-reports').createSignedUrl(state.profile.avatar_path,3600);if(!x.error)state.avatarUrl=x.data.signedUrl}
 function shell(){if(state.manager){
  const sections=[
@@ -1633,6 +1640,11 @@ document.addEventListener('input',e=>{
    if(old!==upper){el.value=upper;try{el.setSelectionRange(selectionStart,selectionEnd)}catch(_){}}
  }
 });
+if('serviceWorker' in navigator){
+ navigator.serviceWorker.addEventListener('message',event=>{
+  if(event.data?.type==='gaiic-open-notifications'&&state.user&&!state.manager)setView('notifications');
+ });
+}
 document.addEventListener('submit',onSubmit);
 document.addEventListener('click',onClick);
 document.addEventListener('change',e=>{
