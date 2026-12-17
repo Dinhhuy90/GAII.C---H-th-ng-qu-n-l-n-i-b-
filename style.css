@@ -651,3 +651,24 @@ body.staff-entry .auth .gaiic-auth-logo img{
 .gaiic-doc-gallery-fallback{padding:18px;color:#fff;text-align:center}
 .gaiic-doc-gallery-body .btn{flex-shrink:0;font-size:12px}
 @media(max-width:650px){.gaiic-flat-doc-row{flex-wrap:wrap}.gaiic-flat-doc-row>button:first-child{flex-basis:100%}.gaiic-flat-doc-row>button:first-child span{white-space:normal}}
+
+/* v1.3.44: one collapsed box for each field-report day, one row per team */
+.gaiic-daily-report-day{border:1px solid #e5d9cc;border-radius:10px;background:#fff;margin:8px 0;overflow:hidden}
+.gaiic-daily-report-day>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:13px;padding:11px 13px;background:#fff7ec;color:#693e16;font-weight:700}
+.gaiic-daily-report-day>summary::-webkit-details-marker{display:none}
+.gaiic-daily-report-day>summary small{color:#685b4d;font-size:12px;font-weight:400}
+.gaiic-daily-report-chevron{margin-left:auto}
+.gaiic-daily-report-day[open] .gaiic-daily-report-chevron{transform:rotate(180deg)}
+.gaiic-daily-report-body{padding:5px 12px 11px}
+.gaiic-daily-report{padding:9px 0;border-top:1px solid #eee5db}
+.gaiic-daily-report:first-child{border-top:0}
+.gaiic-daily-report-meta{font-size:11px;color:#746459;margin-bottom:5px}
+.gaiic-daily-team-line{display:flex;gap:8px;align-items:baseline;border-bottom:1px dashed #f1e9df;padding:5px 0;font-size:12px;line-height:1.55}
+.gaiic-daily-team-line:last-child{border-bottom:0}
+.gaiic-daily-team-index{color:#9b7046;flex-shrink:0}
+.gaiic-daily-team-line b{flex-shrink:0}
+.gaiic-daily-team-category{color:#765438;flex-shrink:0}
+.gaiic-daily-team-work{flex:1;min-width:0;overflow-wrap:anywhere}
+.gaiic-daily-team-work .field-report-note{font-size:12px}
+.gaiic-daily-report-actions{display:flex;gap:7px;flex-wrap:wrap;margin:6px 0 0}
+@media(max-width:650px){.gaiic-daily-team-line{flex-wrap:wrap;gap:4px 7px}.gaiic-daily-team-work{flex-basis:100%;padding-left:16px}}
