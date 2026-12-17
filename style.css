@@ -470,3 +470,9 @@ body.staff-entry .auth .gaiic-auth-logo img{
 .staff-material-choices{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
 .staff-material-choices button{min-height:72px}
 @media(prefers-reduced-motion:reduce){.staff-message-moving{animation:none;max-width:100%;overflow-x:auto}}
+
+/* v1.3.27: Brand mark only, no employee portrait in greeting */
+.app-staff .staff-company-logo{border:0;background:transparent;border-radius:0;overflow:visible}
+.app-staff .staff-company-logo img{width:45px;height:45px;object-fit:contain;border:0;border-radius:0;background:transparent!important}
+.app-staff .bottom button .staff-bottom-logo{display:block!important;width:28px!important;height:28px!important;object-fit:contain!important;opacity:1!important;visibility:visible!important}
+.app-staff .bottom button:has(.staff-bottom-logo) b{display:flex!important;align-items:center;justify-content:center;height:30px!important}
