@@ -192,8 +192,50 @@ function showProjectDocumentPreview(url,title,isImage){
  '<a class="btn primary" style="text-align:center;align-self:center" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">↗ Mở tệp</a>';
  document.body.append(box);
 }
+async function openProject3dGallery(projectId){
+ const entries=state.docs.filter(d=>d.project_id===projectId&&d.kind==='3d').slice().sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
+ if(!entries.length){message('Công trình chưa có ảnh 3D.');return}
+ const images=[],other=[];
+ for(const d of entries){
+  const stored=String(d.document_url||'');
+  const storage=stored.startsWith('storage-project:')||stored.startsWith('storage:');
+  const path=stored.startsWith('storage-project:')?stored.slice(16):stored.startsWith('storage:')?stored.slice(8):'';
+  const filename=storage?path:stored;
+  const isImage=/\.(?:jpe?g|png|webp|gif|avif|bmp)(?:$|[?#])/i.test(filename);
+  let href=stored;
+  if(storage){
+   const bucket=stored.startsWith('storage-project:')?'gaiic-project-files':'gaiic-reports';
+   const {data,error}=await state.sb.storage.from(bucket).createSignedUrl(path,3600);
+   if(error){other.push({title:d.title,href:null});continue}
+   href=data.signedUrl;
+  }
+  if(isImage)images.push({title:d.title,url:href});
+  else if(/^https:\/\//.test(href))other.push({title:d.title,href});
+ }
+ if(!images.length&&other.length===1&&other[0].href){window.open(other[0].href,'_blank','noopener,noreferrer');return}
+ $('overlay')?.remove();
+ const box=document.createElement('div');box.id='overlay';box.className='gaiic-3d-overlay';
+ let index=0;
+ const links=other.map(x=>x.href?`<a href="${esc(x.href)}" target="_blank" rel="noopener noreferrer">📎 ${esc(x.title||'Mở tệp 3D')}</a>`:`<span>Không mở được: ${esc(x.title)}</span>`).join('');
+ box.innerHTML=`<div class="gaiic-3d-toolbar"><strong>🖼 Bản vẽ 3D · ${images.length} ảnh</strong><span id="gaiic3dCount"></span><button type="button" class="btn small" data-action="close-overlay">✕ Đóng</button></div><div class="gaiic-3d-stage" id="gaiic3dStage">${images.length?'<button type="button" class="gaiic-3d-arrow" data-action="3d-prev" aria-label="Ảnh trước">❮</button><img id="gaiic3dImage" alt="Ảnh phối cảnh 3D"><button type="button" class="gaiic-3d-arrow" data-action="3d-next" aria-label="Ảnh tiếp">❯</button>':'<p>Không có ảnh 3D xem trực tiếp.</p>'}</div><div id="gaiic3dCaption" class="gaiic-3d-caption"></div>${links?`<div class="gaiic-3d-links">${links}</div>`:''}`;
+ document.body.append(box);
+ function show(delta){
+  if(!images.length)return;
+  index=(index+delta+images.length)%images.length;
+  box.querySelector('#gaiic3dImage').src=images[index].url;
+  box.querySelector('#gaiic3dCaption').textContent=images[index].title||'';
+  box.querySelector('#gaiic3dCount').textContent=(index+1)+' / '+images.length;
+ }
+ box.querySelector('[data-action="3d-prev"]')?.addEventListener('click',()=>show(-1));
+ box.querySelector('[data-action="3d-next"]')?.addEventListener('click',()=>show(1));
+ let touchStart=0;
+ box.querySelector('#gaiic3dStage')?.addEventListener('touchstart',e=>{touchStart=e.changedTouches[0].clientX},{passive:true});
+ box.querySelector('#gaiic3dStage')?.addEventListener('touchend',e=>{let distance=e.changedTouches[0].clientX-touchStart;if(Math.abs(distance)>45)show(distance<0?1:-1)},{passive:true});
+ show(0);
+}
 function projectDocumentLinks(id,kind){
  const rows=state.docs.filter(d=>d.project_id===id&&(!kind||d.kind===kind));
+ if(kind==='3d')return rows.length?`<button type="button" class="btn primary gaiic-3d-open" data-action="open-3d-gallery" data-project="${esc(id)}">🖼 Xem toàn bộ bản vẽ 3D <small>(${rows.length} ảnh / tệp)</small> →</button>`:'<p class="muted">Chưa có bản vẽ 3D.</p>';
  return rows.map(d=>`<div class="item document-list-item"><b>${esc(d.title)}</b><small class="muted"> · ${prettyTime(d.created_at)}</small> ${(d.document_url?.startsWith('storage:')||d.document_url?.startsWith('storage-project:'))?`<button type="button" class="btn small" data-action="view-project-document" data-id="${esc(d.id)}">📂 Mở hồ sơ</button>`:`<a href="${esc(d.document_url)}" target="_blank" rel="noopener noreferrer">Mở ↗</a>`}</div>`).join('')||'<p class="muted">Chưa có hồ sơ.</p>';
 }
 function locationDataset(){return Array.isArray(window.GAIIC_ADDRESS_DATA)?window.GAIIC_ADDRESS_DATA:[]}
@@ -909,7 +951,8 @@ case 'prepare-warehouse':{
 }
 case 'activate-staff':{if(state.profile?.role!=='director')throw Error('Chỉ Giám đốc được kích hoạt tài khoản.');let person=state.profiles.find(p=>p.id===id);if(!person||person.role!=='employee')throw Error('Không tìm thấy nhân viên.');let result=await staffAdmin('activate',{user_id:id});message('Đã kích hoạt đăng nhập không SMS cho '+(person.full_name||result.phone)+'. Nhân viên dùng mật khẩu tạm đã cấp để đăng nhập.');return}
 case 'reset-staff':{if(state.profile?.role!=='director')throw Error('Chỉ Giám đốc được đặt lại mật khẩu.');const person=state.profiles.find(p=>p.id===id);if(!person||person.role!=='employee')throw Error('Không phải tài khoản nhân viên hợp lệ.');if(!window.confirm('Cấp mật khẩu tạm mới cho '+(person.full_name||person.phone)+'? Mật khẩu cũ sẽ không còn dùng được.'))return;let result=await staffAdmin('reset',{user_id:id});oneTimePassword(result,'reset');return}
-case 'export-backup':{const data={profile:{full_name:state.profile.full_name,phone:state.profile.phone,email:state.user.email},notes:state.notes.filter(n=>n.user_id===state.user.id),leave_requests:state.leaves.filter(n=>n.employee_id===state.user.id),reports:state.reports.filter(n=>n.author_id===state.user.id)};let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='GAIIC_sao_luu_'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);break}case 'signout':await state.sb.auth.signOut();showLogin();break;case 'add-team':addTeam();break;case 'edit-task':await showTaskEditor(id);await load();render();return;case 'close-overlay':$('overlay')?.remove();break;case 'read-notification':await update('user_notifications',{is_read:true},id);await refresh();break;case 'review-report':{let reason=b.dataset.status==='returned'?(prompt('Lý do yêu cầu sửa báo cáo:')||'Cần bổ sung'):null;await update('field_reports',{status:b.dataset.status,review_reason:reason,reviewed_by:state.user.id,reviewed_at:new Date().toISOString()},id);await refresh();break}case 'approve-leave':{let comment=prompt('Ý kiến của Ban quản lý (có thể để trống):')||'';await update('leave_requests',{status:b.dataset.status,manager_comment:comment,reviewed_by:state.user.id,reviewed_at:new Date().toISOString()},id);await refresh();break}case 'answer-request':{let response=prompt('Nội dung phản hồi hồ sơ:');if(response===null)return;await update('information_requests',{status:'da_phan_hoi',response},id);await refresh();break}case 'view-project-document':{
+case 'export-backup':{const data={profile:{full_name:state.profile.full_name,phone:state.profile.phone,email:state.user.email},notes:state.notes.filter(n=>n.user_id===state.user.id),leave_requests:state.leaves.filter(n=>n.employee_id===state.user.id),reports:state.reports.filter(n=>n.author_id===state.user.id)};let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='GAIIC_sao_luu_'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);break}case 'signout':await state.sb.auth.signOut();showLogin();break;case 'add-team':addTeam();break;case 'edit-task':await showTaskEditor(id);await load();render();return;case 'close-overlay':$('overlay')?.remove();break;case 'read-notification':await update('user_notifications',{is_read:true},id);await refresh();break;case 'review-report':{let reason=b.dataset.status==='returned'?(prompt('Lý do yêu cầu sửa báo cáo:')||'Cần bổ sung'):null;await update('field_reports',{status:b.dataset.status,review_reason:reason,reviewed_by:state.user.id,reviewed_at:new Date().toISOString()},id);await refresh();break}case 'approve-leave':{let comment=prompt('Ý kiến của Ban quản lý (có thể để trống):')||'';await update('leave_requests',{status:b.dataset.status,manager_comment:comment,reviewed_by:state.user.id,reviewed_at:new Date().toISOString()},id);await refresh();break}case 'answer-request':{let response=prompt('Nội dung phản hồi hồ sơ:');if(response===null)return;await update('information_requests',{status:'da_phan_hoi',response},id);await refresh();break}case 'open-3d-gallery':{await openProject3dGallery(b.dataset.project);return;}
+case 'view-project-document':{
  const d=state.docs.find(x=>x.id===id);if(!d)throw Error('Hồ sơ không tồn tại.');
  const urlString=String(d.document_url||'');
  if(urlString.startsWith('storage-project:')||urlString.startsWith('storage:')){
