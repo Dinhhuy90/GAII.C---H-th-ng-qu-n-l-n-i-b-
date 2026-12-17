@@ -123,8 +123,43 @@ function staffTaskTicker(){
  return unread.length?`<div class="staff-task-ticker"><b>🔴 ${unread.length} CÔNG VIỆC MỚI:</b><div class="ticker-track">${unread.map(t=>`<button type="button" data-action="edit-task" data-id="${esc(t.id)}">📌 ${esc(t.content)} · Chạm để đọc & xác nhận →</button>`).join('')}</div></div>`:'';
 }
 function staffTasks(){return staffTaskTicker()+taskCards(state.tasks.filter(t=>t.assigned_to===state.user.id))+staffUploadUpdates()}
-function staffReports(){return `<div class="card staff-report-card"><h3>📷 Tạo báo cáo hiện trường</h3><form id="reportForm"><label>Công trình *</label><select required name="project_id">${projectOptions()}</select><label>Công việc liên quan</label><select name="task_id">${option([['','Không chọn'],...state.tasks.filter(t=>t.assigned_to===state.user.id).map(t=>[t.id,t.content.slice(0,65)])])}</select><p class="muted">Tiến độ thi công được Giám đốc cập nhật tại Chi tiết công trình và đồng bộ sang App.</p><label>Tổ đội và nội dung công việc triển khai *</label><div id="teamsList"></div><button type="button" class="btn" data-action="add-team">+ Thêm tổ đội</button><label>Ảnh hiện trường (chọn nhiều ảnh hoặc chụp trực tiếp)</label><input name="photos" type="file" accept="image/*" multiple><p class="muted">Ảnh lưu trong kho riêng tư; khi dùng camera điện thoại có thể chụp trực tiếp.</p><button type="submit" class="btn primary">Gửi báo cáo về Ban Giám đốc</button></form></div><h3>Báo cáo đã gửi</h3>${state.reports.filter(r=>r.author_id===state.user.id).sort((a,b)=>b.created_at.localeCompare(a.created_at)).map(r=>`<div class="item"><b>${esc(projectName(r.project_id))}</b><div class="muted">${prettyTime(r.created_at)} · ${esc(r.status)}</div><p>${esc(r.description)}</p></div>`).join('')||'<p class="muted">Chưa có báo cáo.</p>'}`}
-function addTeam(){let el=$('teamsList');if(!el)return;let i=el.children.length+1;let d=document.createElement('details');d.open=true;d.className='item team';d.innerHTML=`<summary style="cursor:pointer"><b>Tổ đội ${i} ▾</b></summary><div class="two"><div><label>Tổ đội / Người phụ trách</label><input name="team_name" required placeholder="Tên tổ đội"></div><div><label>Số điện thoại</label><input type="tel" name="team_phone" placeholder="SĐT có thể gọi"></div></div><label>Hạng mục</label><select name="team_category">${option(['Cơ khí','Thi công thô','ME / Điện nước','Điều hòa','Nội thất','Sơn bả','Trần thạch cao','Ốp lát','Khác'].map(s=>[s,s]))}</select><label>Nội dung công việc triển khai *</label><textarea name="team_work" required placeholder="1. Nội dung công việc"></textarea><label>Vấn đề phát sinh / đề xuất</label><textarea name="team_problems" placeholder="Không có nếu để trống"></textarea>`;el.appendChild(d)}
+function staffReports(){return `<div class="card staff-report-card"><h3>📷 Tạo báo cáo hiện trường</h3><form id="reportForm"><label>Công trình *</label><select required name="project_id" id="reportProject">${projectOptions()}</select><p class="muted">Tiến độ thi công được Giám đốc cập nhật tại Chi tiết công trình và đồng bộ sang App.</p><label>Tổ đội và nội dung công việc triển khai *</label><div id="teamsList"></div><button type="button" class="btn" data-action="add-team">+ Thêm tổ đội</button><label>Ảnh hiện trường (chọn nhiều ảnh hoặc chụp trực tiếp)</label><input name="photos" type="file" accept="image/*" multiple><p class="muted">Ảnh lưu trong kho riêng tư; khi dùng camera điện thoại có thể chụp trực tiếp.</p><button type="submit" class="btn primary">Gửi báo cáo về Ban Giám đốc</button></form></div><h3>Báo cáo đã gửi</h3>${state.reports.filter(r=>r.author_id===state.user.id).sort((a,b)=>b.created_at.localeCompare(a.created_at)).map(r=>`<div class="item"><b>${esc(projectName(r.project_id))}</b><div class="muted">${prettyTime(r.created_at)} · ${esc(r.status)}</div><p>${esc(r.description)}</p></div>`).join('')||'<p class="muted">Chưa có báo cáo.</p>'}`}
+function reportContractorOptions(projectId){
+ const teams=state.contractors.filter(x=>x.project_id===projectId);
+ return option([['','Chọn tổ đội từ Web'],...teams.map(x=>[x.id,(x.team_name||x.contractor_name)+' – '+(x.contractor_name||'')]),['other','Khác – nhập tổ đội mới']]);
+}
+function updateReportTeams(){
+ const projectId=$('reportProject')?.value||'';
+ document.querySelectorAll('#teamsList .team').forEach(row=>{
+  const select=row.querySelector('[name=contractor_id]');if(!select)return;
+  const old=select.value;select.innerHTML=reportContractorOptions(projectId);
+  if([...select.options].some(x=>x.value===old))select.value=old;
+  else select.value='';
+  applyReportTeamChoice(row);
+ });
+}
+function applyReportTeamChoice(row){
+ const id=row.querySelector('[name=contractor_id]')?.value||'';
+ const team=state.contractors.find(x=>x.id===id&&x.project_id===$('reportProject')?.value);
+ const custom=id==='other',name=row.querySelector('[name=team_name]'),phone=row.querySelector('[name=team_phone]'),category=row.querySelector('[name=team_category]');
+ if(!name||!phone||!category)return;
+ if(team){name.value=team.team_name||team.contractor_name||'';phone.value=team.phone||'';category.value=[...category.options].some(o=>o.value===team.category)?team.category:'Khác';}
+ else if(!custom){name.value='';phone.value='';}
+ name.readOnly=!custom;phone.readOnly=!custom;
+ category.disabled=!!team;
+ if(!team&&!custom)category.value='Sơn bả';
+}
+function addTeam(){
+ const el=$('teamsList');if(!el)return;
+ const i=el.children.length+1,d=document.createElement('details');d.open=true;d.className='item team';
+ d.innerHTML=`<summary style="cursor:pointer"><b>Tổ đội ${i} ▾</b></summary>
+ <label>Chọn tổ đội *</label><select name="contractor_id" class="team-contractor-select" required>${reportContractorOptions($('reportProject')?.value||'')}</select>
+ <div class="two"><div><label>Tên tổ đội</label><input name="team_name" required readonly></div><div><label>Số điện thoại</label><input type="tel" name="team_phone" readonly></div></div>
+ <label>Hạng mục</label><select name="team_category">${option(['Cơ khí','Thi công thô','ME / Điện nước','Điều hòa','Nội thất','Sơn bả','Trần thạch cao','Ốp lát','Khác'].map(x=>[x,x]))}</select>
+ <label>Nội dung triển khai *</label><textarea name="team_work" required placeholder="01. Nội dung triển khai"></textarea>
+ <label>Vấn đề phát sinh / ghi chú</label><textarea name="team_problems" placeholder="Ghi chú nếu có"></textarea>`;
+ el.appendChild(d);applyReportTeamChoice(d);
+}
 function staffNotes(){return `<div class="card"><h3>Ghi chú & hẹn giờ</h3><form id="noteForm"><label>Nội dung *</label><textarea required name="content"></textarea><div class="two"><div><label>Ngày nhắc</label><input type="date" name="day" value="${today()}" required></div><div><label>Giờ nhắc</label><input type="time" name="time" value="09:00" required></div></div><div class="two"><div><label>Số lần nhắc (1–5)</label><select name="times">${option([1,2,3,4,5].map(n=>[n,n]))}</select></div><div><label>Cách nhau (phút)</label><select name="interval">${option([[5,'5 phút'],[10,'10 phút'],[15,'15 phút'],[30,'30 phút']])}</select></div></div><button type="submit" class="btn primary">Lưu việc cá nhân</button></form><p class="muted">Chuông hoạt động khi ứng dụng đang mở. Bấm “Tắt nhắc” khi có chuông để hoàn thành; dữ liệu đã hoàn thành giữ 15 ngày.</p></div><h3>Danh sách việc của tôi</h3>${state.notes.filter(n=>!n.completed||((Date.now()-new Date(n.created_at).getTime())<15*86400000)).map(n=>`<div class="item"><b>${esc(n.content)}</b><div class="muted">${prettyDate(n.remind_at)} · ${n.completed?'Đã hoàn thành':'Đang chờ nhắc'}</div>${n.completed?'🔒 Đã khóa':`<button class="btn small" data-action="reschedule" data-id="${n.id}">Đổi lịch</button>`}</div>`).join('')||'<p class="muted">Chưa có việc cá nhân.</p>'}`}
 function staffProjects(){return projectCards()+`<div class="card"><button class="btn primary" type="button" data-go="sample-drawings">📐 Xem Bản Vẽ Mẫu Được Chia Sẻ →</button></div>`}
 function projectDetail(){
@@ -1020,7 +1055,7 @@ document.addEventListener('change',e=>{
   if(custom&&input){const isOther=e.target.value==='Khác';e.target.hidden=isOther;custom.hidden=!isOther;input.required=isOther;if(isOther)input.focus();else input.value='';}
  }
 
-if(e.target.id==='taskAnswerStatus'){const notes=$('taskAnswerNote');if(notes){notes.hidden=e.target.value==='Hoàn thành';const note=notes.querySelector('textarea');if(note)note.required=e.target.value!=='Hoàn thành'}}if(e.target.id==='materialProject')updateReceipts();if(e.target.id==='materialReceipt')updateMaterialReceiptDetail();if(e.target.id==='directorMaterialProjectFilter'){state.materialProjectFilter=e.target.value;render();}if(e.target.id==='warehouseProject')updateWarehouseKeeper();if(e.target.id==='taskProjectSelection'){const list=$('taskStaffChecklist'),grid=$('taskAssignmentGrid');if(list)list.innerHTML='';if(grid)grid.innerHTML='';updateTaskRecipients();}
+if(e.target.id==='taskAnswerStatus'){const notes=$('taskAnswerNote');if(notes){notes.hidden=e.target.value==='Hoàn thành';const note=notes.querySelector('textarea');if(note)note.required=e.target.value!=='Hoàn thành'}}if(e.target.id==='reportProject')updateReportTeams();if(e.target.matches('.team-contractor-select'))applyReportTeamChoice(e.target.closest('.team'));if(e.target.id==='materialProject')updateReceipts();if(e.target.id==='materialReceipt')updateMaterialReceiptDetail();if(e.target.id==='directorMaterialProjectFilter'){state.materialProjectFilter=e.target.value;render();}if(e.target.id==='warehouseProject')updateWarehouseKeeper();if(e.target.id==='taskProjectSelection'){const list=$('taskStaffChecklist'),grid=$('taskAssignmentGrid');if(list)list.innerHTML='';if(grid)grid.innerHTML='';updateTaskRecipients();}
 if(e.target.matches('#taskStaffChecklist input[data-staff-choice]'))updateTaskAssignmentGrid();
 if(e.target.id==='taskStaffSelectAll'){
  document.querySelectorAll('#taskStaffChecklist input[data-staff-choice]').forEach(x=>{x.checked=e.target.checked});
