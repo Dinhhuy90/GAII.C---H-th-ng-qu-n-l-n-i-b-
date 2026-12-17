@@ -503,3 +503,9 @@ body.staff-entry .auth .gaiic-auth-logo img{
 .gaiic-3d-links{display:flex;flex-wrap:wrap;gap:10px;overflow:auto;max-height:90px}
 .gaiic-3d-links a{color:white;background:#964B00;padding:8px 12px;border-radius:9px}
 @media(max-width:600px){.gaiic-3d-stage img{max-width:calc(100% - 64px)}.gaiic-3d-arrow{width:30px;height:43px}.gaiic-3d-open{font-size:14px;flex-wrap:wrap}}
+
+/* v1.3.30: không khung, không nền, chỉ duy nhất biểu tượng logo */
+.director-home-logo{display:inline-flex!important;background:transparent!important;border:0!important;box-shadow:none!important;outline:0!important;border-radius:0!important;padding:0!important;margin:0 0 5px!important}
+.director-home-logo img{display:block!important;width:80px!important;height:95px!important;object-fit:contain!important;filter:brightness(0) invert(1)!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+.director-side .director-primary-emblem{flex:0 0 72px!important;width:72px!important;height:81px!important;background:transparent!important;border:0!important;border-radius:0!important;padding:0!important;box-shadow:none!important;overflow:visible!important}
+.director-side .director-primary-emblem img{width:100%!important;height:100%!important;object-fit:contain!important;filter:brightness(0) invert(1)!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
