@@ -696,3 +696,16 @@ body.staff-entry .auth .gaiic-auth-logo img{
 #documentUploadForm .document-photo-locked{opacity:.4;cursor:not-allowed}
 #documentUploadForm .document-photo-locked input{cursor:not-allowed;background:#f3f1ee}
 #documentUploadForm .document-extra-title[hidden],#documentUploadForm .document-2d-name[hidden],#documentUploadForm .document-free-name[hidden],#documentUploadForm .document-2d-other[hidden]{display:none!important}
+
+/* v1.3.54: Separate manager-only outside-warehouse receipts */
+#externalWarehouseForm .director-material-entry-row{display:grid;grid-template-columns:minmax(155px,1.8fr) minmax(115px,.8fr) minmax(110px,.9fr) minmax(150px,1fr) minmax(155px,1.8fr);gap:10px;align-items:start;margin:0 0 12px}
+#externalWarehouseForm .director-material-entry-row>div{min-width:0}
+#externalWarehouseForm .director-material-entry-row label{font-size:12px;margin:3px 0 5px}
+#externalWarehouseForm .director-material-entry-row :is(input,select){height:37px;min-height:37px;padding:6px 8px;font-size:13px;border-radius:8px}
+#externalWarehouseForm [name=other_unit]:not([hidden]){margin-top:6px}
+.gaiic-external-warehouse-list{margin-top:14px;border:1px solid #e8d8c6;border-radius:10px;overflow:hidden}
+.gaiic-external-warehouse-list>summary{cursor:pointer;padding:12px 14px;font-weight:700;font-size:13px;background:#fff9f2}
+.gaiic-external-warehouse-list .table-scroll{padding:10px}
+@media(max-width:1100px){#externalWarehouseForm .director-material-entry-row{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:650px){#externalWarehouseForm .director-material-entry-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:390px){#externalWarehouseForm .director-material-entry-row{grid-template-columns:1fr}}
