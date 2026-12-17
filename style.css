@@ -543,3 +543,9 @@ body.staff-entry .auth .gaiic-auth-logo img{
 .app-staff .staff-stock-table .stock-qty{text-align:center!important}
 @media(max-width:880px){.contractor-entry-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:580px){.contractor-entry-row{grid-template-columns:1fr}.director-brand-heading{gap:10px}.director-brand-heading .director-home-logo{flex-basis:55px}.director-brand-heading .director-home-logo img{width:52px!important;height:65px!important}.director-brand-lines small{font-size:10px}.director-brand-lines .director-title-singleline{font-size:12px!important}}
+
+/* v1.3.34: 'Khác' enters a custom category in the same field position. */
+#contractorForm #contractorCategorySelect[hidden],#contractorForm .contractor-category-custom[hidden]{display:none!important}
+#contractorForm .contractor-category-custom:not([hidden]){display:flex;gap:5px;align-items:center}
+#contractorForm .contractor-category-custom input{min-width:0;flex:1}
+#contractorForm .contractor-category-custom button{flex:0 0 35px;padding:9px 6px}
