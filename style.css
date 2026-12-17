@@ -488,3 +488,18 @@ body.staff-entry .auth .gaiic-auth-logo img{
 .staff-material-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .staff-material-choices button{min-height:64px}
 @media(max-width:580px){.director-home-logo img{height:52px;width:220px}.director-hero{min-height:210px}}
+
+/* v1.3.29: 3D full-screen gallery, one project-wide viewer instead of small separate files */
+.gaiic-doc-group:has(.gaiic-3d-open){grid-column:1/-1}
+.gaiic-3d-open{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:75px;text-align:left;font-size:16px}
+.gaiic-3d-open small{font-size:12px;opacity:.85;margin-left:auto}
+.gaiic-3d-overlay{position:fixed;inset:0;z-index:120;display:flex;flex-direction:column;gap:8px;padding:10px;background:#121212;color:white}
+.gaiic-3d-toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.gaiic-3d-toolbar strong{flex:1}
+.gaiic-3d-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative;gap:8px}
+.gaiic-3d-stage img{display:block;max-width:calc(100% - 90px);max-height:100%;width:auto;height:auto;object-fit:contain}
+.gaiic-3d-arrow{flex:none;border-radius:50%;width:42px;height:48px;background:#ffffff24;color:#fff;font-size:23px}
+.gaiic-3d-caption{text-align:center;font-size:12px;min-height:22px;overflow-wrap:anywhere}
+.gaiic-3d-links{display:flex;flex-wrap:wrap;gap:10px;overflow:auto;max-height:90px}
+.gaiic-3d-links a{color:white;background:#964B00;padding:8px 12px;border-radius:9px}
+@media(max-width:600px){.gaiic-3d-stage img{max-width:calc(100% - 64px)}.gaiic-3d-arrow{width:30px;height:43px}.gaiic-3d-open{font-size:14px;flex-wrap:wrap}}
