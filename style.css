@@ -509,3 +509,17 @@ body.staff-entry .auth .gaiic-auth-logo img{
 .director-home-logo img{display:block!important;width:80px!important;height:95px!important;object-fit:contain!important;filter:brightness(0) invert(1)!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
 .director-side .director-primary-emblem{flex:0 0 72px!important;width:72px!important;height:81px!important;background:transparent!important;border:0!important;border-radius:0!important;padding:0!important;box-shadow:none!important;overflow:visible!important}
 .director-side .director-primary-emblem img{width:100%!important;height:100%!important;object-fit:contain!important;filter:brightness(0) invert(1)!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+
+/* v1.3.31: Bảng tồn kho App gọn, chỉ đọc, đủ 5 cột trên màn hình điện thoại */
+.app-staff .staff-stock-card{padding:12px 9px;overflow:hidden}
+.app-staff .staff-stock-table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:clamp(10px,2.7vw,13px);line-height:1.3}
+.app-staff .staff-stock-table .stock-col-stt{width:10%}
+.app-staff .staff-stock-table .stock-col-ct{width:17%}
+.app-staff .staff-stock-table .stock-col-name{width:32%}
+.app-staff .staff-stock-table .stock-col-qty{width:26%}
+.app-staff .staff-stock-table .stock-col-unit{width:15%}
+.app-staff .staff-stock-table th,.app-staff .staff-stock-table td{padding:8px 3px;border:1px solid #eadfd2;overflow-wrap:anywhere;word-break:normal;vertical-align:middle;text-align:left}
+.app-staff .staff-stock-table th{background:#f3e3cf;color:#704214;font-size:inherit}
+.app-staff .staff-stock-table .stock-qty{text-align:right;font-variant-numeric:tabular-nums}
+.app-staff .staff-stock-table tbody tr:nth-child(even){background:#fff9f1}
+@media(max-width:380px){.app-staff .staff-stock-table{font-size:10px}.app-staff .staff-stock-table th,.app-staff .staff-stock-table td{padding:7px 2px}}
