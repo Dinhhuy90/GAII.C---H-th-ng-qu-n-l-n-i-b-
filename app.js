@@ -299,7 +299,7 @@ function managerContractorSection(projectId){
  <div><label>Tổ đội *</label><input name="team_name" required maxlength="160" placeholder="Tên tổ đội"></div>
  <div><label>Tên nhà thầu *</label><input name="contractor_name" required maxlength="160" placeholder="Tên nhà thầu"></div>
  <div><label>SĐT</label><input type="tel" name="phone" maxlength="25" placeholder="Số điện thoại"></div>
- <div><label>Hạng mục (có thể tự nhập)</label><input name="category" list="contractorCategoryList" placeholder="Chọn hoặc gõ hạng mục" maxlength="160"><datalist id="contractorCategoryList">${categories.map(x=>`<option value="${esc(x)}"></option>`).join('')}</datalist></div>
+ <div><label>Hạng mục</label><select name="category" id="contractorCategorySelect">${option([['','Chọn hạng mục'],...categories.map(x=>[x,x])])}</select><div class="contractor-category-custom" hidden><input name="category_other" maxlength="160" placeholder="Nhập hạng mục khác"><button type="button" class="btn small" data-action="reset-contractor-category" aria-label="Quay lại danh sách hạng mục">↶</button></div></div>
  </div>
  <label>Nội dung công việc</label><textarea name="content" rows="2" maxlength="500" placeholder="Nội dung công việc triển khai"></textarea>
  <details class="contractor-extra-note"><summary>＋ Thêm ghi chú</summary><textarea name="note" maxlength="2000" rows="2" placeholder="Ghi chú thêm nếu cần"></textarea></details>
@@ -693,7 +693,8 @@ case 'contractorForm':{
  if(!state.manager)throw Error('Chỉ quản lý được thêm nhà thầu.');
  const project_id=v('project_id');if(!state.projects.some(x=>x.id===project_id))throw Error('Dự án không tồn tại.');
  if(!v('team_name')||!v('contractor_name'))throw Error('Cần nhập tổ đội và tên nhà thầu.');
- await save('project_contractors',{project_id,team_name:v('team_name'),contractor_name:v('contractor_name'),phone:v('phone'),category:v('category'),category_other:'',content:v('content'),note:v('note'),created_by:state.user.id});break;
+ if(v('category')==='Khác'&&!v('category_other'))throw Error('Vui lòng nhập tên hạng mục khác.');
+ await save('project_contractors',{project_id,team_name:v('team_name'),contractor_name:v('contractor_name'),phone:v('phone'),category:v('category'),category_other:v('category')==='Khác'?v('category_other'):'',content:v('content'),note:v('note'),created_by:state.user.id});break;
 }
 case 'contractorNoteForm':{
  const id=v('contractor_id'),row=state.contractors.find(x=>x.id===id);
@@ -886,6 +887,11 @@ default:return;}message('Đã lưu và đồng bộ với máy chủ');await ref
 async function onClick(e){let b=e.target.closest('button');if(!b)return;if(b.dataset.go){
   if(b.dataset.project)state.materialProjectFilter=b.dataset.project;
   setView(b.dataset.go==='materials-out'?'materials-out':b.dataset.go,b.dataset.id);if(b.dataset.sub){state.detailSub=b.dataset.sub;docView(b.dataset.sub)}else state.detailSub=null;return}if(b.dataset.subview){state.detailSub=b.dataset.subview;docView(state.detailSub);return}let action=b.dataset.action,id=b.dataset.id;try{switch(action){
+case 'reset-contractor-category':{
+ const form=b.closest('form'),select=form?.querySelector('#contractorCategorySelect'),custom=form?.querySelector('.contractor-category-custom'),input=custom?.querySelector('input');
+ if(select&&custom){select.hidden=false;select.value='';custom.hidden=true;if(input){input.required=false;input.value='';}select.focus();}
+ return;
+}
 case 'material-audit':{
  const row=state.materials.find(x=>x.id===id);
  if(!row)throw Error('Không tìm thấy phiếu vật tư.');
@@ -991,6 +997,11 @@ document.addEventListener('change',e=>{
 
  if(e.target.matches('#projectForm [name="province"]'))updateProjectWardOptions(e.target.form);
  if(e.target.matches('#projectForm [name="work_category"], #projectDetailEditForm [name="work_category"]'))toggleProjectOtherCategory(e.target.form);
+ if(e.target.id==='contractorCategorySelect'){
+  const custom=e.target.closest('form')?.querySelector('.contractor-category-custom'),input=custom?.querySelector('input');
+  if(custom&&input){const isOther=e.target.value==='Khác';e.target.hidden=isOther;custom.hidden=!isOther;input.required=isOther;if(isOther)input.focus();else input.value='';}
+ }
+
 if(e.target.id==='taskAnswerStatus'){const notes=$('taskAnswerNote');if(notes){notes.hidden=e.target.value==='Hoàn thành';const note=notes.querySelector('textarea');if(note)note.required=e.target.value!=='Hoàn thành'}}if(e.target.id==='materialProject')updateReceipts();if(e.target.id==='materialReceipt')updateMaterialReceiptDetail();if(e.target.id==='directorMaterialProjectFilter'){state.materialProjectFilter=e.target.value;render();}if(e.target.id==='warehouseProject')updateWarehouseKeeper();if(e.target.id==='taskProjectSelection'){const list=$('taskStaffChecklist'),grid=$('taskAssignmentGrid');if(list)list.innerHTML='';if(grid)grid.innerHTML='';updateTaskRecipients();}
 if(e.target.matches('#taskStaffChecklist input[data-staff-choice]'))updateTaskAssignmentGrid();
 if(e.target.id==='taskStaffSelectAll'){
@@ -1011,7 +1022,7 @@ if(e.target.matches('#taskAssignmentGrid input[data-task-employee]')){
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){pollTaskSignals().catch(()=>{});pollStaffUploadUpdates().catch(()=>{})}});
 // Auto-update: check the published release when launching or returning to the app.
 // Do not interrupt a user actively typing in a form; update on next foreground visit.
-const GAIIC_APP_VERSION='1.3.33';
+const GAIIC_APP_VERSION='1.3.34';
 let gaiicDeferredUpdate=null;
 async function checkGaiicAppVersion(){
  if(document.hidden || !navigator.onLine)return;
