@@ -393,7 +393,7 @@ async function openSampleDrawing(id){
    setTimeout(()=>URL.revokeObjectURL(fileUrl),60000);
  }else{
    const url=new URL(stored);if(url.protocol!=='https:')throw Error('Liên kết không an toàn.');
-   showProjectDocumentPreview(url.href,d.title,/\.(?:jpe?g|png|webp|gif|avif|bmp)(?:$|[?#])/i.test(url.pathname));
+   window.open(url.href,'_blank','noopener,noreferrer');
  }
 }
 function managerDocs(){
@@ -817,7 +817,7 @@ case 'export-backup':{const data={profile:{full_name:state.profile.full_name,pho
  }else{
   const url=new URL(urlString);
   if(url.protocol!=='https:')throw Error('Liên kết không hợp lệ.');
-  window.open(url.href,'_blank','noopener,noreferrer');
+  showProjectDocumentPreview(url.href,d.title,/\.(?:jpe?g|png|webp|gif|avif|bmp)(?:$|[?#])/i.test(url.pathname));
  }
  return;
 }
