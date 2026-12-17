@@ -133,10 +133,9 @@ function projectDetail(){
  return `<div class="card staff-detail-card"><div class="muted">${esc(p.code||'')} · ${esc(p.work_category||'')}</div><h2>${esc(p.name)}</h2><p>📍 ${esc(p.address||'Chưa có địa chỉ')}</p><p>Khách hàng: ${esc(p.client_name||'—')}</p>${staffContractors(p.id)}${staffUploadUpdates(p.id)}<div class="inline-tab"><button data-subview="general">Thông tin chung</button><button data-subview="progress">Tiến độ thi công</button><button data-subview="2d">Bản vẽ 2D</button><button data-subview="3d">Bản vẽ 3D</button><button data-subview="stock">Tồn kho</button><button data-subview="contractors">Nhà thầu</button><button data-subview="hien_trang">Ảnh hiện trạng</button></div><div id="detailContents" class="item"><p>Chọn một mục để xem dữ liệu đồng bộ từ Web Giám đốc.</p></div></div>`;
 }
 function staffMaterialsMenu(){
- return `<div class="card"><h3>📦 Xuất – Nhập – Tồn kho</h3><div class="staff-material-choices">
+ return `<div class="card"><h3>📦 Xuất / Nhập vật liệu</h3><div class="staff-material-choices">
  <button type="button" class="btn primary" data-go="materials">📥 Nhập vật liệu</button>
  <button type="button" class="btn" data-go="materials-out">📤 Xuất vật liệu</button>
- <button type="button" class="btn" data-go="materials-stock">📊 Tồn kho</button>
  </div></div>`;
 }
 function staffMaterialsStock(){
@@ -147,7 +146,7 @@ function staffMaterialsStock(){
   group.get(key)[m.kind==='in'?'inn':'out']+=Number(m.quantity);
  }
  return `<div class="card staff-stock-card"><h3>📊 Tồn kho</h3>
- <button type="button" class="btn small" data-go="materials-menu" style="margin-bottom:12px">← Xuất / Nhập / Tồn kho</button>
+ <button type="button" class="btn small" data-go="materials-menu" style="margin-bottom:12px">← Xuất / Nhập vật liệu</button>
  <table class="staff-stock-table"><colgroup><col class="stock-col-stt"><col class="stock-col-ct"><col class="stock-col-name"><col class="stock-col-qty"><col class="stock-col-unit"></colgroup>
  <thead><tr><th>STT</th><th>CT</th><th>Tên</th><th>Khối lượng</th><th>Đơn vị</th></tr></thead>
  <tbody>${[...group.values()].map((m,i)=>`<tr><td>${i+1}</td><td title="${esc(projectName(m.project_id))}">${esc(state.projects.find(p=>p.id===m.project_id)?.code||'—')}</td><td>${esc(m.name)}</td><td class="stock-qty"><b>${(m.inn-m.out).toLocaleString('vi-VN')}</b></td><td>${esc(m.unit)}</td></tr>`).join('')||'<tr><td colspan="5">Chưa có vật tư.</td></tr>'}</tbody></table>
@@ -178,7 +177,7 @@ function managerView(){if(state.view==='manager-detail')return managerProjectDet
  const boxes=[['Công trình đang quản lý',state.projects.length,'◈','Danh sách dự án'],['Việc được giao',state.tasks.length,'▣','Tổng số công việc'],['Báo cáo chờ duyệt',state.reports.filter(x=>x.status==='pending').length,'▤','Cần kiểm tra'],['Mã vật tư',new Set(state.materials.map(x=>x.material_name)).size,'⬡','Đang theo dõi']];
  const modules=[['projects','▥','Dự án','Danh sách công trình · Hồ sơ chi tiết'],['tasks','♧','Công việc','Giao việc mới · Theo dõi phản hồi'],['materials','⬡','Kho vật tư','Nhập kho · Xuất kho · Tồn kho'],['profiles','⚙','Danh mục và cài đặt','Nhân viên · Phân quyền · Tài khoản']];
  const latest=state.reports.slice().sort((a,b)=>b.created_at.localeCompare(a.created_at)).slice(0,3);
- return `<section class="director-hero"><div class="director-hero-copy"><div class="director-home-logo"><img src="logo.svg?v=1.3.30" alt="Logo GAII.C"></div><small>GAII.C · PHẦN MỀM QUẢN LÝ NỘI BỘ</small><h1 class="director-title-singleline">Hệ Thống Quản Lý Dự Án Nội Bộ</h1><p>Xin chào ${esc(state.profile.full_name||'Giám đốc')}. Theo dõi công việc, dự án và kho vật tư tại một nơi.</p><em>Phiên bản 1.3.28</em></div><button data-go="tasks" class="director-hero-cta">Xem công việc →</button></section>
+ return `<section class="director-hero"><div class="director-hero-copy"><div class="director-brand-heading"><div class="director-home-logo"><img src="logo.svg?v=1.3.33" alt="Logo GAII.C"></div><div class="director-brand-lines"><small>GAII.C · PHẦN MỀM QUẢN LÝ NỘI BỘ</small><h1 class="director-title-singleline">Hệ thống quản lý dự án nội bộ</h1></div></div><p>Xin chào ${esc(state.profile.full_name||'Giám đốc')}. Theo dõi công việc, dự án và kho vật tư tại một nơi.</p><em>Phiên bản 1.3.28</em></div><button data-go="tasks" class="director-hero-cta">Xem công việc →</button></section>
  <div class="director-kpis">${boxes.map(([t,num,ico,desc])=>`<div class="director-kpi"><small>${esc(t)}</small><div class="director-kpi-mid"><strong>${num}</strong><span>${ico}</span></div><small>${esc(desc)}</small></div>`).join('')}</div>
  <div class="director-section-title"><h2>4 phân hệ quản lý</h2><span>Chọn để mở chức năng</span></div>
  <div class="director-modules">${modules.map(([v,ico,t,d])=>`<button data-go="${v}" class="director-module"><span class="director-module-icon">${ico}</span><b>${esc(t)}</b><small>${esc(d)}</small></button>`).join('')}</div>
@@ -295,14 +294,16 @@ function managerContractorSection(projectId){
  <p class="muted">Danh sách liên kết trực tiếp sang App nhân viên được phân quyền công trình. Nhân viên chỉ bổ sung ghi chú.</p>
  <div class="table-scroll"><table class="gaiic-table"><thead><tr><th>STT</th><th>Tổ đội</th><th>Tên nhà thầu</th><th>SĐT</th><th>Hạng mục</th><th>Nội dung</th><th>Ghi chú từ App</th></tr></thead><tbody>
  ${rows.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.team_name)}</td><td>${esc(x.contractor_name)}</td><td>${esc(x.phone||'—')}</td><td>${esc(x.category==='Khác'?(x.category_other||'Khác'):(x.category||'—'))}</td><td>${esc(x.content||'—')}</td><td>${esc(x.note||'—')}</td></tr>`).join('')||'<tr><td colspan="7">Chưa có nhà thầu.</td></tr>'}</tbody></table></div>
- <h4>➕ Thêm nhà thầu / tổ đội</h4><form id="contractorForm"><input type="hidden" name="project_id" value="${esc(projectId)}"><div class="two">
- <div><label>Tổ đội *</label><input name="team_name" required maxlength="160" placeholder="Ví dụ: Tổ đội mộc"></div>
- <div><label>Tên nhà thầu *</label><input name="contractor_name" required maxlength="160"></div>
- <div><label>Số điện thoại</label><input type="tel" name="phone" maxlength="25"></div>
- <div><label>Hạng mục</label><select name="category">${option([['','Chọn hạng mục'],...categories.map(x=>[x,x])])}</select></div>
- <div><label>Hạng mục khác (tự điền)</label><input name="category_other" placeholder="Nếu chọn Khác"></div>
- <div><label>Nội dung công việc</label><input name="content" maxlength="500"></div></div>
- <label>Ghi chú</label><textarea name="note" maxlength="2000" rows="2"></textarea><button class="btn primary" type="submit">Lưu và đồng bộ sang App</button></form></div>`;
+ <h4>➕ Thêm nhà thầu / tổ đội</h4><form id="contractorForm"><input type="hidden" name="project_id" value="${esc(projectId)}">
+ <div class="contractor-entry-row">
+ <div><label>Tổ đội *</label><input name="team_name" required maxlength="160" placeholder="Tên tổ đội"></div>
+ <div><label>Tên nhà thầu *</label><input name="contractor_name" required maxlength="160" placeholder="Tên nhà thầu"></div>
+ <div><label>SĐT</label><input type="tel" name="phone" maxlength="25" placeholder="Số điện thoại"></div>
+ <div><label>Hạng mục (có thể tự nhập)</label><input name="category" list="contractorCategoryList" placeholder="Chọn hoặc gõ hạng mục" maxlength="160"><datalist id="contractorCategoryList">${categories.map(x=>`<option value="${esc(x)}"></option>`).join('')}</datalist></div>
+ </div>
+ <label>Nội dung công việc</label><textarea name="content" rows="2" maxlength="500" placeholder="Nội dung công việc triển khai"></textarea>
+ <details class="contractor-extra-note"><summary>＋ Thêm ghi chú</summary><textarea name="note" maxlength="2000" rows="2" placeholder="Ghi chú thêm nếu cần"></textarea></details>
+ <button class="btn primary" type="submit">Lưu và đồng bộ sang App</button></form></div>`;
 }
 function staffContractors(projectId){
  const rows=state.contractors.filter(x=>x.project_id===projectId);
@@ -692,7 +693,7 @@ case 'contractorForm':{
  if(!state.manager)throw Error('Chỉ quản lý được thêm nhà thầu.');
  const project_id=v('project_id');if(!state.projects.some(x=>x.id===project_id))throw Error('Dự án không tồn tại.');
  if(!v('team_name')||!v('contractor_name'))throw Error('Cần nhập tổ đội và tên nhà thầu.');
- await save('project_contractors',{project_id,team_name:v('team_name'),contractor_name:v('contractor_name'),phone:v('phone'),category:v('category'),category_other:v('category')==='Khác'?v('category_other'):'',content:v('content'),note:v('note'),created_by:state.user.id});break;
+ await save('project_contractors',{project_id,team_name:v('team_name'),contractor_name:v('contractor_name'),phone:v('phone'),category:v('category'),category_other:'',content:v('content'),note:v('note'),created_by:state.user.id});break;
 }
 case 'contractorNoteForm':{
  const id=v('contractor_id'),row=state.contractors.find(x=>x.id===id);
@@ -1010,7 +1011,7 @@ if(e.target.matches('#taskAssignmentGrid input[data-task-employee]')){
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){pollTaskSignals().catch(()=>{});pollStaffUploadUpdates().catch(()=>{})}});
 // Auto-update: check the published release when launching or returning to the app.
 // Do not interrupt a user actively typing in a form; update on next foreground visit.
-const GAIIC_APP_VERSION='1.3.32';
+const GAIIC_APP_VERSION='1.3.33';
 let gaiicDeferredUpdate=null;
 async function checkGaiicAppVersion(){
  if(document.hidden || !navigator.onLine)return;
