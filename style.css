@@ -672,3 +672,13 @@ body.staff-entry .auth .gaiic-auth-logo img{
 .gaiic-daily-team-work .field-report-note{font-size:12px}
 .gaiic-daily-report-actions{display:flex;gap:7px;flex-wrap:wrap;margin:6px 0 0}
 @media(max-width:650px){.gaiic-daily-team-line{flex-wrap:wrap;gap:4px 7px}.gaiic-daily-team-work{flex-basis:100%;padding-left:16px}}
+
+/* v1.3.46: single-line warehouse intake form */
+#directorMaterialForm .director-material-entry-row{display:grid;grid-template-columns:minmax(155px,1.55fr) minmax(155px,1.65fr) minmax(85px,.7fr) minmax(95px,.8fr) minmax(145px,1.13fr) minmax(140px,1.45fr);gap:9px;align-items:start;margin-bottom:12px}
+#directorMaterialForm .director-material-entry-row>div{min-width:0}
+#directorMaterialForm .director-material-entry-row label{font-size:11px;margin:3px 0 5px;white-space:nowrap}
+#directorMaterialForm .director-material-entry-row input,#directorMaterialForm .director-material-entry-row select{height:37px;min-height:37px;padding:6px 8px;font-size:13px;border-radius:8px}
+#directorMaterialForm .director-material-entry-row [name="other_unit"]{margin-top:5px}
+@media(max-width:1200px){#directorMaterialForm .director-material-entry-row{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:650px){#directorMaterialForm .director-material-entry-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:390px){#directorMaterialForm .director-material-entry-row{grid-template-columns:1fr}}
