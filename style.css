@@ -448,3 +448,10 @@ body.staff-entry .auth .gaiic-auth-logo img{
  border:0;
  background:transparent;
 }
+
+/* v1.3.22: Logo in Công việc bottom tab; restore app branding */
+.bottom button .staff-bottom-logo{display:block;width:28px;height:28px;object-fit:contain;margin:0 auto;border-radius:0;background:transparent}
+.bottom button:has(.staff-bottom-logo) b{height:30px;display:flex;align-items:center;justify-content:center}
+.staff-brand-banner .staff-brand-wordmark{font-size:38px;line-height:1.1;letter-spacing:1.5px;font-weight:900;position:relative;z-index:1}
+.staff-brand-banner b{font-size:14px;letter-spacing:2px;margin-top:7px}
+.staff-brand-banner:after{content:"GAII.C";font-size:94px;letter-spacing:-3px;right:-8px;top:12px;opacity:.55}
