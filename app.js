@@ -322,7 +322,9 @@ function documentUploadFields(projectId=''){
 }
 function updateDocumentUploadNameFields(form){
  if(!form||form.id!=='documentUploadForm')return;
- const twoD=form.querySelector('[name="kind"]')?.value==='2d';
+ const kind=form.querySelector('[name="kind"]')?.value||'';
+  const twoD=kind==='2d';
+  const threeD=kind==='3d';
  const wrap=form.querySelector('.document-2d-name'),free=form.querySelector('.document-free-name');
  const other=form.querySelector('.document-2d-other');
  if(!wrap||!free||!other)return;
@@ -331,7 +333,9 @@ function updateDocumentUploadNameFields(form){
  const isOther=twoD&&choice==='Bản Vẽ Khác';
  other.hidden=!isOther;
  const freeInput=form.querySelector('[name="title"]'),custom=form.querySelector('[name="title_2d_other"]');
- freeInput.required=!twoD;
+ freeInput.disabled=threeD;
+  freeInput.closest('.document-free-name').style.opacity=threeD?'0.4':'1';
+  freeInput.required=!twoD&&!threeD;
  custom.required=isOther;
  form.querySelector('[name="title_2d"]').required=twoD;
 }
@@ -612,7 +616,7 @@ case 'documentUploadForm':{
  const project_id=v('project_id'),kind=v('kind');
  if(!state.projects.some(p=>p.id===project_id))throw Error('Công trình không hợp lệ.');
  if(!['2d','3d','hien_trang','khac'].includes(kind))throw Error('Cần chọn Loại Hồ Sơ.');
- let title=kind==='2d'?(v('title_2d')==='Bản Vẽ Khác'?v('title_2d_other'):v('title_2d')):v('title');
+ let title=kind==='3d'?'Bản Vẽ 3D':kind==='2d'?(v('title_2d')==='Bản Vẽ Khác'?v('title_2d_other'):v('title_2d')):v('title');
  if(!title||title.length>200)throw Error('Hãy chọn hoặc nhập Tên Hồ Sơ hợp lệ.');
  const photos=[...(form.querySelector('[name=photos]')?.files||[])];
  const documents=[...(form.querySelector('[name=documents]')?.files||[])];
