@@ -455,3 +455,18 @@ body.staff-entry .auth .gaiic-auth-logo img{
 .staff-brand-banner .staff-brand-wordmark{font-size:38px;line-height:1.1;letter-spacing:1.5px;font-weight:900;position:relative;z-index:1}
 .staff-brand-banner b{font-size:14px;letter-spacing:2px;margin-top:7px}
 .staff-brand-banner:after{content:"GAII.C";font-size:94px;letter-spacing:-3px;right:-8px;top:12px;opacity:.55}
+
+/* v1.3.23: two compact notification tickers and material submenu */
+.staff-message-lines{background:#fff1e2;padding:11px 12px!important}
+.staff-message-heading{margin-bottom:7px}.staff-message-heading>b{font-size:13px}.staff-message-heading .tag{border:0;font-size:10px}
+.staff-message-line{display:flex;align-items:center;gap:7px;font-size:11px;min-height:24px;overflow:hidden;white-space:nowrap}
+.staff-message-line>b{flex:none;font-size:10px;max-width:125px}
+.staff-message-line.red{color:#ba2727}.staff-message-line.green{color:#17783e}
+.staff-message-marquee{min-width:0;flex:1;overflow:hidden}
+.staff-message-moving{display:flex;align-items:center;gap:18px;width:max-content;max-width:none;animation:gaiicNoticeScroll 13s linear infinite}
+.staff-message-moving button,.staff-message-moving span{border:0;background:transparent;color:inherit;white-space:nowrap;padding:0;font-size:11px;font-weight:600}
+@keyframes gaiicNoticeScroll{0%{transform:translateX(80%)}100%{transform:translateX(-100%)}}
+.staff-message-line:focus-within .staff-message-moving{animation-play-state:paused}
+.staff-material-choices{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.staff-material-choices button{min-height:72px}
+@media(prefers-reduced-motion:reduce){.staff-message-moving{animation:none;max-width:100%;overflow-x:auto}}
