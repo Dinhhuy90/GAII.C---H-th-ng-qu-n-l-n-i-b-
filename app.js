@@ -268,10 +268,19 @@ async function openProject3dGallery(projectId){
  box.querySelector('#gaiic3dStage')?.addEventListener('touchend',e=>{let distance=e.changedTouches[0].clientX-touchStart;if(Math.abs(distance)>45)show(distance<0?1:-1)},{passive:true});
  show(0);
 }
+function projectDocumentBaseTitle(title){
+ return String(title||'').replace(/ – (?:Liên Kết|[^\\/]+\\.[^.]+)$/u,'').trim();
+}
 function projectDocumentLinks(id,kind){
  const rows=state.docs.filter(d=>d.project_id===id&&(!kind||d.kind===kind));
  if(kind==='3d')return rows.length?`<button type="button" class="btn primary gaiic-3d-open" data-action="open-3d-gallery" data-project="${esc(id)}">🖼 Xem toàn bộ bản vẽ 3D <small>(${rows.length} ảnh / tệp)</small> →</button>`:'<p class="muted">Chưa có bản vẽ 3D.</p>';
- return rows.map(d=>`<div class="item document-list-item"><b>${esc(d.title)}</b><small class="muted"> · ${prettyTime(d.created_at)}</small> ${(d.document_url?.startsWith('storage:')||d.document_url?.startsWith('storage-project:'))?`<button type="button" class="btn small" data-action="view-project-document" data-id="${esc(d.id)}">📂 Mở hồ sơ</button>`:`<a href="${esc(d.document_url)}" target="_blank" rel="noopener noreferrer">Mở ↗</a>`}</div>`).join('')||'<p class="muted">Chưa có hồ sơ.</p>';
+ if(!rows.length)return '<p class="muted">Chưa có hồ sơ.</p>';
+ const groups=new Map();
+ for(const doc of rows){const title=projectDocumentBaseTitle(doc.title);if(!groups.has(title))groups.set(title,[]);groups.get(title).push(doc);}
+ return [...groups.entries()].map(([title,files])=>`<details class="item document-list-item project-document-group"><summary><b>${esc(title)}</b> <small class="muted">(${files.length} tệp / liên kết)</small></summary>
+ ${files.map((d,i)=>`<div class="document-file-row"><span>${i+1}. ${esc(d.title)}</span><small class="muted">${prettyTime(d.created_at)}</small>
+ ${(d.document_url?.startsWith('storage:')||d.document_url?.startsWith('storage-project:'))?`<button type="button" class="btn small" data-action="view-project-document" data-id="${esc(d.id)}">📂 Mở hồ sơ</button>`:`<a href="${esc(d.document_url)}" target="_blank" rel="noopener noreferrer">Mở ↗</a>`}</div>`).join('')}
+ ${state.manager?`<button type="button" class="btn small" data-action="continue-project-document" data-kind="${esc(kind||files[0].kind)}" data-title="${esc(title)}">＋ Tải tiếp vào hồ sơ này</button>`:''}</details>`).join('');
 }
 function locationDataset(){return Array.isArray(window.GAIIC_ADDRESS_DATA)?window.GAIIC_ADDRESS_DATA:[]}
 function locationProvinceOptions(selected='Hà Nội'){
@@ -929,6 +938,20 @@ default:return;}message('Đã lưu và đồng bộ với máy chủ');await ref
 async function onClick(e){let b=e.target.closest('button');if(!b)return;if(b.dataset.go){
   if(b.dataset.project)state.materialProjectFilter=b.dataset.project;
   setView(b.dataset.go==='materials-out'?'materials-out':b.dataset.go,b.dataset.id);if(b.dataset.sub){state.detailSub=b.dataset.sub;docView(b.dataset.sub)}else state.detailSub=null;return}if(b.dataset.subview){state.detailSub=b.dataset.subview;docView(state.detailSub);return}let action=b.dataset.action,id=b.dataset.id;try{switch(action){
+case 'continue-project-document':{
+ if(!state.manager)return;
+ const form=$('documentUploadForm');if(!form)throw Error('Không tìm thấy phần tải hồ sơ.');
+ form.querySelector('[name=kind]').value=b.dataset.kind||'';
+ updateDocumentUploadNameFields(form);
+ const kind=b.dataset.kind,title=b.dataset.title||'';
+ if(kind==='2d'){
+  const dropdown=form.querySelector('[name=title_2d]');
+  if(dropdown){dropdown.value=[...dropdown.options].some(x=>x.value===title)?title:'Bản Vẽ Khác';updateDocumentUploadNameFields(form);}
+  const other=form.querySelector('[name=title_2d_other]');if(other&&dropdown?.value==='Bản Vẽ Khác')other.value=title;
+ }else if(kind!=='3d'){const input=form.querySelector('[name=title]');if(input)input.value=title;}
+ form.scrollIntoView({behavior:'smooth',block:'center'});
+ const file=form.querySelector('[name=photos]');file?.focus();return;
+}
 case 'edit-contractor':{
  if(!state.manager)throw Error('Chỉ quản lý được sửa nhà thầu.');
  const row=state.contractors.find(x=>x.id===id);
