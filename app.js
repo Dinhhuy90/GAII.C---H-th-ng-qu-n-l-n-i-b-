@@ -319,18 +319,25 @@ function updateTaskAssignmentGrid(){
  });
 }
 function managerMaterials(){
- let totals={};
- for(let m of state.materials){let k=[m.project_id,m.material_name,m.unit].join('|');if(!totals[k])totals[k]={project_id:m.project_id,material_name:m.material_name,unit:m.unit,qty:0};totals[k].qty+=(m.kind==='in'?1:-1)*Number(m.quantity)}
- const kindFilter=state.materialKindFilter||'in';
- const projectFilter=state.materialProjectFilter||'';
+ const kindFilter=state.materialKindFilter||'in',projectFilter=state.materialProjectFilter||'';
  const filtered=state.materials.filter(m=>m.kind===kindFilter&&(!projectFilter||m.project_id===projectFilter)).slice().sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
- const stockLedger=`<div class="card"><h3>📋 Sổ ${kindFilter==='in'?'nhập':'xuất'} kho – chứng từ mới thêm cuối</h3><div class="row" style="margin-bottom:12px"><button class="btn small ${kindFilter==='in'?'primary':''}" data-action="material-kind-filter" data-kind="in">📥 Nhập kho</button><button class="btn small ${kindFilter==='out'?'primary':''}" data-action="material-kind-filter" data-kind="out">📤 Xuất kho</button></div><label>Lọc công trình</label><select id="directorMaterialProjectFilter">${projectOptions(projectFilter).replace('Chọn công trình','Tất cả công trình')}</select><div class="table-scroll"><table class="gaiic-table"><thead><tr><th>STT</th><th>Công trình</th><th>Vật tư</th><th>Đơn vị</th><th>Khối lượng</th><th>Ngày nghiệp vụ</th><th>Giờ ghi nhận máy chủ</th><th>Ghi chú</th><th>Người thực hiện (đóng băng)</th></tr></thead><tbody>${filtered.map((m,i)=>`<tr><td>${String(i+1).padStart(2,'0')}</td><td>${esc(projectName(m.project_id))}</td><td>${esc(m.material_name)}</td><td>${esc(m.unit)}</td><td>${Number(m.quantity).toLocaleString('vi-VN')}</td><td>${prettyDate(m.movement_date)}</td><td><b>${prettyTime(m.created_at)}</b></td><td>${esc(m.note||'')}</td><td>${employeeCodeButton(m.recorded_by)}</td></tr>`).join('')||'<tr><td colspan="9">Chưa có chứng từ.</td></tr>'}</tbody></table></div></div>`;
- const requests=state.warehouseRequests.slice().sort((a,b)=>b.created_at.localeCompare(a.created_at));
- const rows=requests.map((r,i)=>{const p=state.projects.find(x=>x.id===r.project_id),done=state.materials.some(m=>m.warehouse_request_id===r.id);return `<tr><td>${String(requests.length-i).padStart(2,'0')}</td><td>${esc(p?.code||'')}</td><td>${esc(p?.name||'')}</td><td><b>${esc(r.material_name)}</b></td><td>${prettyDate(r.movement_date)}</td><td>${esc(r.unit)}</td><td>${Number(r.quantity).toLocaleString('vi-VN')}</td><td>${esc(profileName(r.assigned_to))}</td><td>${esc(r.note||'')}</td><td><span class="tag ${done?'':'new'}">${done?'Đã nhập kho':'Đã gửi / Chờ nhập'}</span></td></tr>`}).join('');
- return stockLedger+`<div class="card"><h3>📦 Gửi yêu cầu nhập kho cho nhân viên</h3><p class="muted">Giám đốc lập phiếu và giao thủ kho. Chỉ khi nhân viên xác nhận nhập hàng thì số lượng mới cộng vào tồn kho.</p><form id="warehouseRequestForm"><div class="two"><div><label>Mã công trình / Tên công trình *</label><select name="project_id" required id="warehouseProject">${projectOptions()}</select></div><div><label>Thủ kho / Nhân viên nhận phiếu *</label><select name="assigned_to" required id="warehouseKeeper"><option value="">Chọn công trình trước</option></select></div></div><div class="two"><div><label>Tên vật tư *</label><input name="material_name" maxlength="200" required placeholder="Ví dụ: Xi măng PCB40"></div><div><label>Ngày nhập *</label><input name="movement_date" type="date" value="${today()}" required></div></div><div class="two"><div><label>Đơn vị *</label><select name="unit">${option(unitOptions.map(x=>[x,x]))}</select><input name="other_unit" placeholder="Nhập đơn vị khác" style="display:none"></div><div><label>Khối lượng *</label><input name="quantity" type="number" step="0.001" min="0.001" required></div></div><label>Ghi chú</label><textarea name="note" placeholder="Thời gian giao hàng, vị trí tập kết, lưu ý kiểm đếm..."></textarea><button type="submit" class="btn primary">📨 Gửi cho nhân viên nhập kho</button></form></div>
- <div class="card"><h3>Danh sách yêu cầu nhập kho</h3><div style="overflow-x:auto"><table style="width:100%;min-width:1040px;border-collapse:collapse;text-align:left;font-size:13px"><thead><tr style="background:#f6e8d8;color:#753900"><th>STT</th><th>Mã công trình</th><th>Tên công trình</th><th>Tên vật tư</th><th>Ngày nhập</th><th>Đơn vị</th><th>Khối lượng</th><th>Thủ kho</th><th>Ghi chú</th><th>Trạng thái</th></tr></thead><tbody>${rows||'<tr><td colspan="10" class="muted" style="padding:14px">Chưa có phiếu gửi nhập kho.</td></tr>'}</tbody></table></div></div>
- <div class="card"><h3>Tồn kho theo công trình</h3>${Object.values(totals).map(m=>`<div class="item"><b>${esc(m.material_name)}</b>: ${Number(m.qty).toLocaleString('vi-VN')} ${esc(m.unit)}<div class="muted">${esc(projectName(m.project_id))}</div></div>`).join('')||'<p class="muted">Chưa có vật liệu.</p>'}</div>
- <div class="card"><h3>Nhập – xuất gần đây</h3>${state.materials.slice(-30).reverse().map(m=>`<div class="item"><span class="tag">${m.kind==='in'?'Nhập':'Xuất'}</span> ${esc(m.material_name)} ${Number(m.quantity).toLocaleString('vi-VN')} ${esc(m.unit)} · ${esc(projectName(m.project_id))} · ${employeeCodeButton(m.recorded_by)}</div>`).join('')}</div>`;
+ const totals={};
+ for(const m of state.materials){const k=[m.project_id,m.material_name,m.unit].join('|');if(!totals[k])totals[k]={project_id:m.project_id,name:m.material_name,unit:m.unit,quantity:0};totals[k].quantity+=(m.kind==='in'?1:-1)*Number(m.quantity)}
+ return `<div class="card"><h3>📦 Nhập – Xuất – Tồn kho</h3>
+ <div class="row" style="margin-bottom:12px"><button class="btn small ${kindFilter==='in'?'primary':''}" data-action="material-kind-filter" data-kind="in">📥 Nhập kho</button><button class="btn small ${kindFilter==='out'?'primary':''}" data-action="material-kind-filter" data-kind="out">📤 Xuất kho</button></div>
+ <label>Công trình sử dụng</label><select id="directorMaterialProjectFilter">${projectOptions(projectFilter).replace('Chọn công trình','Tất cả công trình')}</select>
+ <div class="table-scroll"><table class="gaiic-table"><thead><tr><th>STT</th><th>Công trình sử dụng</th><th>Tên vật tư</th><th>Khối lượng</th><th>Đơn vị</th><th>Ngày ${kindFilter==='in'?'nhập':'xuất'}</th><th>Người ${kindFilter==='in'?'nhập':'xuất'}</th><th>Kho tổng</th><th>Ghi chú</th></tr></thead>
+ <tbody>${filtered.map((m,k)=>`<tr><td>${String(k+1).padStart(2,'0')}</td><td>${esc(projectName(m.project_id))}</td><td>${esc(m.material_name)}</td><td>${Number(m.quantity).toLocaleString('vi-VN')}</td><td>${esc(m.unit)}</td><td>${prettyDate(m.movement_date)}</td><td><button class="btn small" data-action="material-audit" data-id="${esc(m.id)}">🔎 ${esc(employeeIdentity(m.recorded_by)?.employee_code||'NV—')}</button></td><td>${m.source_origin==='web'?'🏬 Kho tổng':'—'}</td><td>${esc(m.note||'')}</td></tr>`).join('')||'<tr><td colspan="9">Chưa có chứng từ.</td></tr>'}</tbody></table></div>
+ <p class="muted">Bấm mã nhân viên để xem người thực hiện và giờ ghi nhận chính xác của hệ thống.</p></div>
+ <div class="card"><h3>➕ Nhập vật tư vào Kho tổng từ Web</h3><form id="directorMaterialForm">
+ <div class="two"><div><label>Công trình sử dụng *</label><select name="project_id" required>${projectOptions()}</select></div><div><label>Tên vật tư *</label><input name="material_name" required maxlength="200"></div>
+ <div><label>Khối lượng *</label><input name="quantity" type="number" step="any" min="0.001" required></div><div><label>Đơn vị *</label><select name="unit">${option(unitOptions.map(x=>[x,x]))}</select></div>
+ <div><label>Ngày nhập *</label><input name="movement_date" type="date" value="${today()}" required></div></div>
+ <label>Ghi chú</label><textarea name="note" rows="2"></textarea>
+ <button class="btn primary" type="submit">📥 Lưu vào Kho tổng</button></form></div>
+ <div class="card"><h3>📊 Tồn kho theo công trình (Nhập − Xuất)</h3><div class="table-scroll"><table class="gaiic-table"><thead><tr><th>STT</th><th>Công trình sử dụng</th><th>Tên vật tư</th><th>Đơn vị</th><th>Nhập</th><th>Xuất</th><th>Tồn kho</th></tr></thead><tbody>
+ ${Object.values(totals).map((m,k)=>{const rows=state.materials.filter(x=>x.project_id===m.project_id&&x.material_name===m.name&&x.unit===m.unit);const inn=rows.filter(x=>x.kind==='in').reduce((n,x)=>n+Number(x.quantity),0);const out=rows.filter(x=>x.kind==='out').reduce((n,x)=>n+Number(x.quantity),0);return `<tr><td>${k+1}</td><td>${esc(projectName(m.project_id))}</td><td>${esc(m.name)}</td><td>${esc(m.unit)}</td><td>${inn.toLocaleString('vi-VN')}</td><td>${out.toLocaleString('vi-VN')}</td><td><b>${(inn-out).toLocaleString('vi-VN')}</b></td></tr>`}).join('')||'<tr><td colspan="7">Chưa có vật tư.</td></tr>'}
+ </tbody></table></div></div>`;
 }
 function updateWarehouseKeeper(){
  let project=$('warehouseProject'),keeper=$('warehouseKeeper');if(!project||!keeper)return;
@@ -588,6 +595,12 @@ function oneTimePassword(result,kind){
 }
 
 async function onSubmit(e){let form=e.target;if(!form.id)return;e.preventDefault();setBusy(true);try{let d=new FormData(form),v=k=>String(d.get(k)||'').trim();switch(form.id){case 'createStaffForm':{if(state.profile?.role!=='director')throw Error('Chỉ Giám đốc được tạo tài khoản.');let result=await staffAdmin('create',{full_name:v('full_name'),phone:v('phone')});await load();render();oneTimePassword(result,'create');return}
+case 'directorMaterialForm':{
+ if(!state.manager)throw Error('Chỉ Ban Quản Lý được nhập Kho tổng.');
+ const project_id=v('project_id'),quantity=Number(v('quantity')),unit=v('unit');
+ if(!state.projects.some(x=>x.id===project_id)||!v('material_name')||!(quantity>0)||!unit)throw Error('Thông tin vật tư chưa hợp lệ.');
+ await save('material_movements',{project_id,kind:'in',material_name:v('material_name'),quantity,unit,movement_date:v('movement_date'),note:v('note'),recorded_by:state.user.id,source_origin:'web'});break;
+}
 case 'contractorForm':{
  if(!state.manager)throw Error('Chỉ quản lý được thêm nhà thầu.');
  const project_id=v('project_id');if(!state.projects.some(x=>x.id===project_id))throw Error('Dự án không tồn tại.');
@@ -785,6 +798,12 @@ default:return;}message('Đã lưu và đồng bộ với máy chủ');await ref
 async function onClick(e){let b=e.target.closest('button');if(!b)return;if(b.dataset.go){
   if(b.dataset.project)state.materialProjectFilter=b.dataset.project;
   setView(b.dataset.go==='materials-out'?'materials-out':b.dataset.go,b.dataset.id);if(b.dataset.sub){state.detailSub=b.dataset.sub;docView(b.dataset.sub)}else state.detailSub=null;return}if(b.dataset.subview){state.detailSub=b.dataset.subview;docView(state.detailSub);return}let action=b.dataset.action,id=b.dataset.id;try{switch(action){
+case 'material-audit':{
+ const row=state.materials.find(x=>x.id===id);
+ if(!row)throw Error('Không tìm thấy phiếu vật tư.');
+ const p=employeeIdentity(row.recorded_by);
+ window.alert('Mã NV: '+(p?.employee_code||'—')+'\nNgười thực hiện: '+(p?.full_name||'—')+'\nNgày giờ hệ thống: '+prettyTime(row.created_at));return;
+}
 case 'open-upload-update':{
  if(state.manager)return;
  const notice=state.notifications.find(n=>n.id===id&&n.recipient_id===state.user.id);
