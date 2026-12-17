@@ -597,3 +597,12 @@ body.staff-entry .auth .gaiic-auth-logo img{
 .director-desktop .director-hero em{font-size:10px!important}
 .director-desktop .director-hero-cta{padding:8px 10px!important;font-size:12px!important}
 @media(max-width:650px){.director-desktop .director-hero{padding:10px 12px!important;align-items:center!important}.director-desktop .director-home-logo img{width:38px!important;height:43px!important}.director-desktop .director-hero h1{font-size:18px!important}.director-desktop .director-hero-cta{font-size:10px!important;padding:6px!important}.director-desktop .director-hero p{display:none}}
+
+/* v1.3.42 — Create project: four inputs first line; address follows street, ward, province */
+#projectForm .project-identity-grid{grid-template-columns:minmax(120px,.72fr) minmax(170px,1.42fr) minmax(150px,1.06fr) minmax(170px,1.05fr);gap:12px}
+#projectForm .project-location-grid{grid-template-columns:minmax(180px,1.5fr) minmax(160px,1fr) minmax(150px,.9fr);gap:12px}
+#projectForm .project-category-grid{display:block}
+#projectForm .project-other-category:not([hidden]){max-width:460px}
+#projectForm textarea[name="notes"]{height:36px!important;min-height:36px!important;max-height:140px;resize:vertical;padding:7px 9px;font-size:13px}
+@media(max-width:1100px){#projectForm .project-identity-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){#projectForm .project-identity-grid,#projectForm .project-location-grid{grid-template-columns:1fr}}
