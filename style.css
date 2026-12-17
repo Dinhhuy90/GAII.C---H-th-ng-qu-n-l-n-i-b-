@@ -682,3 +682,17 @@ body.staff-entry .auth .gaiic-auth-logo img{
 @media(max-width:1200px){#directorMaterialForm .director-material-entry-row{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:650px){#directorMaterialForm .director-material-entry-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:390px){#directorMaterialForm .director-material-entry-row{grid-template-columns:1fr}}
+
+/* v1.3.51 — single collapsible document archive and technical drawing photo lock */
+.gaiic-doc-archive{padding:0;overflow:hidden}
+.gaiic-doc-archive>summary{cursor:pointer;display:flex;align-items:center;gap:10px;padding:13px 16px;font-weight:700;font-size:15px;list-style:none}
+.gaiic-doc-archive>summary::-webkit-details-marker{display:none}
+.gaiic-doc-archive>summary .gaiic-folder-hint{margin-left:auto;font-size:12px;font-weight:400}
+.gaiic-doc-archive[open]>summary{border-bottom:1px solid #e8dccc;background:#fff9f1}
+.gaiic-doc-archive[open]>summary .gaiic-folder-hint{font-size:0}
+.gaiic-doc-archive[open]>summary .gaiic-folder-hint:after{content:"Thu gọn ▴";font-size:12px}
+.gaiic-doc-archive-body{padding:12px 15px}
+.gaiic-doc-archive-body .gaiic-manager-doc-folder{margin:6px 0}
+#documentUploadForm .document-photo-locked{opacity:.4;cursor:not-allowed}
+#documentUploadForm .document-photo-locked input{cursor:not-allowed;background:#f3f1ee}
+#documentUploadForm .document-extra-title[hidden],#documentUploadForm .document-2d-name[hidden],#documentUploadForm .document-free-name[hidden],#documentUploadForm .document-2d-other[hidden]{display:none!important}
