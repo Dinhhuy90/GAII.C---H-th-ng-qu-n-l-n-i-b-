@@ -523,3 +523,23 @@ body.staff-entry .auth .gaiic-auth-logo img{
 .app-staff .staff-stock-table .stock-qty{text-align:right;font-variant-numeric:tabular-nums}
 .app-staff .staff-stock-table tbody tr:nth-child(even){background:#fff9f1}
 @media(max-width:380px){.app-staff .staff-stock-table{font-size:10px}.app-staff .staff-stock-table th,.app-staff .staff-stock-table td{padding:7px 2px}}
+
+/* v1.3.33: compact contractor input and orderly Web dashboard heading */
+.contractor-entry-row{display:grid;grid-template-columns:1fr 1.2fr .85fr 1.25fr;gap:10px;align-items:end}
+.contractor-entry-row>div{min-width:0}
+.contractor-entry-row label{margin-top:2px}
+#contractorForm textarea[name="content"]{min-height:58px;resize:vertical}
+#contractorForm .contractor-extra-note{margin:6px 0 12px}
+#contractorForm .contractor-extra-note summary{font-size:12px;color:#704214;cursor:pointer;font-weight:600}
+#contractorForm .contractor-extra-note textarea{min-height:54px;font-size:13px}
+.director-brand-heading{display:flex;align-items:center;gap:17px;max-width:100%;min-width:0}
+.director-brand-heading .director-home-logo{margin:0!important;flex:0 0 87px}
+.director-brand-heading .director-home-logo img{width:80px!important;height:92px!important}
+.director-brand-lines{min-width:0;display:flex;flex-direction:column;gap:3px}
+.director-brand-lines small{font-size:clamp(10px,1.1vw,13px);letter-spacing:.1px}
+.director-brand-lines .director-title-singleline{font-size:clamp(12px,1.35vw,20px)!important;margin:0!important;line-height:1.25!important;white-space:normal!important;font-weight:700!important}
+.app-staff .staff-stock-table td:first-child,.app-staff .staff-stock-table th:first-child,.app-staff .staff-stock-table td:nth-child(4),.app-staff .staff-stock-table th:nth-child(4){text-align:center!important}
+.app-staff .staff-stock-table td:nth-child(5),.app-staff .staff-stock-table th:nth-child(5){text-align:center}
+.app-staff .staff-stock-table .stock-qty{text-align:center!important}
+@media(max-width:880px){.contractor-entry-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:580px){.contractor-entry-row{grid-template-columns:1fr}.director-brand-heading{gap:10px}.director-brand-heading .director-home-logo{flex-basis:55px}.director-brand-heading .director-home-logo img{width:52px!important;height:65px!important}.director-brand-lines small{font-size:10px}.director-brand-lines .director-title-singleline{font-size:12px!important}}
