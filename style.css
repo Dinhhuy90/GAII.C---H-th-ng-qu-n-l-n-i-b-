@@ -927,3 +927,13 @@ body.staff-entry .auth .gaiic-auth-logo img{
 .gaiic-material-proposal-manager .gaiic-proposal-ordered-time{min-width:118px;line-height:1.4}
 .gaiic-proposal-actions button[data-action="material-proposal-ordered"]{border:1px solid #c5a278;background:#fff5e8;color:#743e0c;font-weight:700}
 .gaiic-proposal-actions button[data-action="material-proposal-ordered"]:hover{background:#f7e6d0}
+
+/* v1.3.79 — Số báo cáo và phản hồi mới chưa đọc theo từng công trình */
+.gaiic-report-project-group>summary .gaiic-report-unread-badge{
+ display:inline-flex;align-items:center;justify-content:center;flex:none;
+ min-width:23px;height:23px;padding:0 6px;box-sizing:border-box;border-radius:15px;
+ background:#c92c28;color:#fff;font-size:12px;font-weight:800;
+ box-shadow:0 1px 4px #a522223d;line-height:1;white-space:nowrap
+}
+.gaiic-report-project-group>summary .gaiic-report-unread-badge:not(:empty){margin-left:2px}
+@media(max-width:650px){.gaiic-report-project-group>summary .gaiic-report-unread-badge{min-width:21px;height:21px;font-size:11px;padding:0 5px}}
