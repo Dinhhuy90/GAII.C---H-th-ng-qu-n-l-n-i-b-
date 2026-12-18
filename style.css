@@ -921,3 +921,9 @@ body.staff-entry .auth .gaiic-auth-logo img{
 .gaiic-proposal-draft-fields button[data-action="remove-proposal-material"]{justify-self:end;margin-top:4px}
 #manager-material-proposals{scroll-margin-top:85px}
 @media(max-width:500px){.gaiic-proposal-draft>summary{font-size:13px;padding:10px}.gaiic-proposal-draft-fields{padding:10px}}
+
+/* v1.3.78 — vật tư đã đặt hàng: ngày giờ rõ ràng, theo màu GAII.C hiện hành */
+.gaiic-proposal-ordered-time{display:block;margin-top:6px;font-size:12px;font-weight:650;color:#935007;white-space:normal}
+.gaiic-material-proposal-manager .gaiic-proposal-ordered-time{min-width:118px;line-height:1.4}
+.gaiic-proposal-actions button[data-action="material-proposal-ordered"]{border:1px solid #c5a278;background:#fff5e8;color:#743e0c;font-weight:700}
+.gaiic-proposal-actions button[data-action="material-proposal-ordered"]:hover{background:#f7e6d0}
