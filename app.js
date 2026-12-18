@@ -244,6 +244,14 @@ function auxiliaryMaterialMenu(){
  <div class="staff-material-choices"><button type="button" class="btn primary" data-go="aux-in">📥 Nhập vật tư phụ</button><button type="button" class="btn" data-go="aux-out">📤 Xuất vật tư phụ</button><button type="button" class="btn" data-go="aux-proposal">📋 Đề xuất vật tư phụ</button></div>
  <button type="button" class="btn" data-go="aux-stock">📊 Tồn kho vật tư phụ</button></div>`;
 }
+function updateAuxiliaryMaterialReceipt(){
+ const project=$('auxMaterialProject')?.value||'',select=$('auxMaterialReceipt'),balance=$('auxMaterialBalance');
+ if(!select)return;
+ for(const option of select.options){if(!option.value)continue;option.hidden=option.dataset.project!==project;option.disabled=option.dataset.project!==project;}
+ if(select.selectedOptions[0]?.disabled)select.value='';
+ const receipt=state.auxMaterials.find(x=>x.id===select.value&&x.project_id===project);
+ if(balance)balance.textContent=receipt?'Tồn phiếu nhập: '+(Number(receipt.quantity)-state.auxMaterials.filter(x=>x.kind==='out'&&x.linked_receipt_id===receipt.id).reduce((n,x)=>n+Number(x.quantity),0)).toLocaleString('vi-VN')+' '+receipt.unit:'Chọn phiếu nhập còn tồn kho.';
+}
 function auxiliaryMaterialForm(){
  const outbound=state.view==='aux-out';
  const receipts=state.auxMaterials.filter(m=>m.kind==='in');
@@ -319,9 +327,10 @@ function materialProposalStatus(p){
 }
 function materialProposalOrderTime(p){return p.ordered_at?prettyTime(p.ordered_at):'—'}
 function staffMaterialProposals(){
- const mine=state.materialProposals.filter(p=>p.proposed_by===state.user.id).slice().sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)));
- return `<div class="card"><h3>📋 Đề xuất vật liệu</h3><button type="button" class="btn small" data-go="materials-menu">← Quay lại Xuất / Nhập vật liệu</button>
- <form id="materialProposalForm" class="gaiic-material-proposal-form">
+ const aux=state.view==='aux-proposal';
+ const mine=state.materialProposals.filter(p=>p.proposed_by===state.user.id&&(p.material_class==='aux')===aux).slice().sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)));
+ return `<div class="card"><h3>📋 Đề xuất ${aux?'vật tư phụ':'vật liệu'}</h3><button type="button" class="btn small" data-go="${aux?'aux-menu':'materials-menu'}">← Quay lại ${aux?'Vật tư phụ':'Xuất / Nhập vật liệu'}</button>
+ <form id="materialProposalForm" class="gaiic-material-proposal-form"><input name="material_class" type="hidden" value="${aux?'aux':'main'}">
  <label>Ngày đề xuất *</label><input name="proposal_date" type="date" required value="${today()}">
  <label>Công trình sử dụng *</label><select name="project_id" required>${projectOptions()}</select>
  <div class="gaiic-proposal-drafts-heading"><b>Danh sách vật liệu đề xuất (<span id="materialProposalCount">1</span>)</b></div>
@@ -862,11 +871,11 @@ function managerMaterialProposals(){
  const pending=proposals.filter(p=>p.status==='pending');
  return `<div class="card gaiic-material-proposal-manager" id="manager-material-proposals"><h3>📋 Vật liệu mới (${pending.length} đề xuất chờ xử lý)</h3>
  <details class="gaiic-proposal-list" ${pending.length?'open':''}><summary>Đề xuất từ nhân viên · Xem vật liệu mới ▾</summary>
- <div class="table-scroll"><table class="gaiic-table"><thead><tr><th>Số thứ tự</th><th>Công trình</th><th>Vật liệu</th><th>Khối lượng</th><th>Đơn vị</th><th>Ngày đề xuất</th><th>Nhân viên</th><th>Ghi chú</th><th>Trạng thái</th><th>Ngày giờ đặt hàng</th><th>Xử lý</th></tr></thead>
- <tbody>${proposals.map((p,i)=>`<tr><td>${i+1}</td><td>${esc(projectName(p.project_id))}</td><td><b>${esc(p.material_name)}</b></td><td>${Number(p.quantity).toLocaleString('vi-VN')}</td><td>${esc(p.unit)}</td><td>${prettyDate(p.proposal_date)}</td>
+ <div class="table-scroll"><table class="gaiic-table"><thead><tr><th>Số thứ tự</th><th>Công trình</th><th>Loại vật tư</th><th>Vật liệu</th><th>Khối lượng</th><th>Đơn vị</th><th>Ngày đề xuất</th><th>Nhân viên</th><th>Ghi chú</th><th>Trạng thái</th><th>Ngày giờ đặt hàng</th><th>Xử lý</th></tr></thead>
+ <tbody>${proposals.map((p,i)=>`<tr><td>${i+1}</td><td>${esc(projectName(p.project_id))}</td><td>${p.material_class==='aux'?'Vật tư phụ':'Vật tư chính'}</td><td><b>${esc(p.material_name)}</b></td><td>${Number(p.quantity).toLocaleString('vi-VN')}</td><td>${esc(p.unit)}</td><td>${prettyDate(p.proposal_date)}</td>
  <td>${employeeCodeButton(p.proposed_by)} · ${esc(profileName(p.proposed_by))}</td><td>${esc(p.note||'—')}</td>
  <td><b>${esc(materialProposalStatus(p))}</b></td><td>${p.ordered_at?`<b class="gaiic-proposal-ordered-time">${materialProposalOrderTime(p)}</b>`:'—'}</td>
- <td>${p.status!=='added'?`<div class="gaiic-proposal-actions">${p.status==='pending'?`<button class="btn small" type="button" data-action="material-proposal-ordered" data-id="${esc(p.id)}">✓ Đã đặt hàng</button>`:''}<button class="btn small primary" type="button" data-action="material-proposal-accept" data-id="${esc(p.id)}">➕ Thêm vào kho</button><button class="btn small" type="button" data-action="material-proposal-edit" data-id="${esc(p.id)}">✏️ Sửa</button></div>`:'Đã xử lý'}</td></tr>`).join('')||'<tr><td colspan="11">Chưa có đề xuất vật liệu.</td></tr>'}</tbody></table></div>
+ <td>${p.status!=='added'?`<div class="gaiic-proposal-actions">${p.status==='pending'?`<button class="btn small" type="button" data-action="material-proposal-ordered" data-id="${esc(p.id)}">✓ Đã đặt hàng</button>`:''}<button class="btn small primary" type="button" data-action="material-proposal-accept" data-id="${esc(p.id)}">➕ Thêm vào kho</button><button class="btn small" type="button" data-action="material-proposal-edit" data-id="${esc(p.id)}">✏️ Sửa</button></div>`:'Đã xử lý'}</td></tr>`).join('')||'<tr><td colspan="12">Chưa có đề xuất vật liệu.</td></tr>'}</tbody></table></div>
  </details></div>`;
 }
 function openMaterialProposalEditor(id){
@@ -1489,6 +1498,39 @@ case 'projectDetailEditForm':{
  await update('projects',{code:v('code'),name:v('name'),address:v('address'),client_name:v('client_name').toLocaleUpperCase('vi-VN'),work_category:v('work_category'),work_category_other:v('work_category')==='Khác'?v('work_category_other'):'',notes:v('notes'),progress,status:v('status'),start_date:v('start_date')||null,expected_end_date:v('expected_end_date')||null},id);
  state.detailId=id;break;
 }
+case 'projectIncidentCostForm':{
+ const project_id=v('project_id'),title=v('title'),amount=Number(v('amount')),incurred_on=v('incurred_on'),note=v('note');
+ if(!state.projects.some(p=>p.id===project_id))throw Error('Công trình không hợp lệ.');
+ if(!title||title.length>300||!Number.isFinite(amount)||amount<0||note.length>2000)throw Error('Thông tin chi phí phát sinh không hợp lệ.');
+ await save('project_incident_costs',{project_id,title,amount,incurred_on,note,recorded_by:state.user.id});
+ message('Đã lưu chi phí phát sinh và đồng bộ về WEB.');await refresh();return;
+}
+case 'staffIncidentForm':{
+ if(state.manager)throw Error('Chức năng dành cho nhân viên.');
+ const project_id=v('project_id'),content=v('content');
+ if(!content||content.length<2)throw Error('Vui lòng nhập nội dung phát sinh.');
+ await save('project_incidents',{project_id,content,created_by:state.user.id});
+ message('Đã gửi nội dung phát sinh về WEB.');await refresh();return;
+}
+case 'auxMaterialForm':{
+ if(state.manager)throw Error('Chức năng này dành cho nhân viên.');
+ const project_id=v('project_id'),kind=v('kind'),quantity=Number(v('quantity')),movement_date=v('day'),note=v('note');
+ if(!state.projects.some(p=>p.id===project_id)||!Number.isFinite(quantity)||quantity<=0)throw Error('Công trình hoặc khối lượng không hợp lệ.');
+ if(kind==='in'){
+  const material_name=v('material_name'),unit=v('unit')==='khác'?v('other_unit'):v('unit');
+  if(!material_name||!unit)throw Error('Cần nhập tên và đơn vị vật tư phụ.');
+  const file=form.querySelector('[name="invoice"]')?.files?.[0],invoice_path=file?await uploadFile(file,'aux-materials'):null;
+  await save('project_aux_material_movements',{project_id,kind,material_name,unit,quantity,movement_date,note,invoice_path,recorded_by:state.user.id});
+ }else if(kind==='out'){
+  const receipt=state.auxMaterials.find(x=>x.id===v('receipt_id')&&x.project_id===project_id&&x.kind==='in');
+  if(!receipt)throw Error('Vui lòng chọn phiếu nhập vật tư phụ trong công trình.');
+  const available=Number(receipt.quantity)-state.auxMaterials.filter(x=>x.kind==='out'&&x.linked_receipt_id===receipt.id).reduce((sum,x)=>sum+Number(x.quantity),0);
+  if(quantity>available)throw Error('Khối lượng xuất vượt tồn kho.');
+  const result=await state.sb.rpc('gaiic_issue_aux_material',{p_receipt_id:receipt.id,p_quantity:quantity,p_day:movement_date,p_note:note});
+  if(result.error)throw result.error;
+ }else throw Error('Loại phiếu không hợp lệ.');
+ message('Đã ghi nhận '+(kind==='in'?'nhập':'xuất')+' vật tư phụ.');await refresh();return;
+}
 case 'incidentForm':{
  if(!state.manager)throw Error('Chỉ Ban quản lý được ghi nhận phát sinh trong hệ thống.');
  await save('project_incidents',{project_id:v('project_id'),created_by:state.user.id,content:v('content')});break;
@@ -1640,7 +1682,7 @@ case 'warehouseRequestForm':{
 }
 case 'materialProposalForm':{
  if(state.manager)throw Error('Đề xuất vật liệu dành cho nhân viên.');
- const project_id=v('project_id'),proposal_date=v('proposal_date');
+ const project_id=v('project_id'),proposal_date=v('proposal_date'),material_class=v('material_class')==='aux'?'aux':'main';
  if(!state.projects.some(p=>p.id===project_id))throw Error('Vui lòng chọn công trình.');
  if(!/^\d{4}-\d{2}-\d{2}$/.test(proposal_date))throw Error('Ngày đề xuất chưa hợp lệ.');
  const rows=[...form.querySelectorAll('#materialProposalDrafts .gaiic-proposal-draft')];
@@ -1655,7 +1697,7 @@ case 'materialProposalForm':{
   const invoice=row.querySelector('[name="invoice"]')?.files?.[0]||null;
   if(!material_name||material_name.length>200||!qtyInput||!Number.isFinite(quantity)||quantity<=0||!unit||unit.length>60||note.length>2000)
     throw Error('Vật liệu '+(i+1)+' chưa nhập đủ tên, khối lượng và đơn vị.');
-  return {project_id,proposed_by:state.user.id,material_name,quantity,unit,proposal_date,note,invoice};
+  return {project_id,proposed_by:state.user.id,material_name,quantity,unit,proposal_date,note,invoice,material_class};
  });
  if(!window.confirm('Gửi '+drafts.length+' vật liệu đề xuất về Ban quản lý?'))return;
  const payload=[];
@@ -2002,6 +2044,7 @@ document.addEventListener('change',e=>{
   updateMaterialProposalSummary(row);
   return;
  }
+ if(e.target.id==='auxMaterialProject'||e.target.id==='auxMaterialReceipt'){updateAuxiliaryMaterialReceipt();return}
  if(e.target.id==='directorMessageTarget'){updateDirectorMessageTargets();return}
  if(e.target.id==='taskViewedFilter'){state.taskViewedFilter=e.target.value;render();return}
  if(e.target.id==='taskEmployeeFilter'){state.taskEmployeeFilter=e.target.value;render();return}
