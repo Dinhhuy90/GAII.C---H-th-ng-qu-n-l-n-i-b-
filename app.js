@@ -17,7 +17,8 @@ function message(t,bad=false){let e=$('toast');if(!e){e=document.createElement('
 function setBusy(b){document.querySelectorAll('button[type=submit]').forEach(x=>x.disabled=b)}
 function err(e){message(e?.message||String(e),true);console.error(e)}
 function option(values,selected=''){return values.map(([v,t])=>`<option value="${esc(v)}" ${String(v)===String(selected)?'selected':''}>${esc(t)}</option>`).join('')}
-function projectOptions(sel=''){return option([['','Chọn công trình'],...state.projects.map(p=>[p.id,`${p.code||''} – ${p.name}`])],sel)}
+function projectOptions(sel=''){return option([['','Chọn công trình'],...state.projects.map(p=>[p.id,`${p.code||''} – ${p.name}`])],sel||(!state.manager&&state.detailId)||'')}
+function staffProjectSelection(id=''){const p=!state.manager&&state.projects.find(x=>x.id===state.detailId);return p?`<div class="muted">Công trình: <b>${esc(p.name)}</b> (đã chọn)</div><select name="project_id" ${id?`id="${id}"`:''} required hidden aria-label="Công trình">${projectOptions(p.id)}</select>`:`<label>Công trình *</label><select name="project_id" ${id?`id="${id}"`:''} required>${projectOptions()}</select>`}
 function employeeOptions(sel=''){return option([['','Chọn nhân viên'],...state.profiles.filter(p=>p.is_active).map(p=>[p.id,p.full_name||p.phone||p.id.slice(0,8)])],sel)}
 function projectName(id){let p=state.projects.find(x=>x.id===id);return p?`${p.code||''} · ${p.name}`:'Công trình'}
 function employeeIdentity(id){return state.profiles.find(p=>p.id===id)||state.directory.find(p=>p.user_id===id)||(state.profile?.id===id?state.profile:null)}
@@ -95,8 +96,8 @@ function standardizeUiCapitalization(scope){
   }
  }
 }
-function render(){let root=$('app');root.innerHTML=shell();let main=$('main');if(!main)return;if(state.manager)main.innerHTML=managerView();else main.innerHTML=staffView();if(state.manager&&state.view==='materials')updateWarehouseKeeper();if(state.manager&&state.view==='tasks'){updateTaskRecipients();addTaskDraftItem()}if(!state.manager&&state.view==='materials-out'){const p=$('materialProject');if(p&&!p.value&&state.projects.length)p.value=state.projects[0].id;updateReceipts()}standardizeUiCapitalization(root);refreshTimers();updateAppIconBadge();}
-function setView(view,id){state.view=view;state.detailId=id||null;if(view==='requests')state.requestTypeFilter='';render();window.scrollTo({top:0,behavior:'instant'})}
+function render(){let root=$('app');root.innerHTML=shell();let main=$('main');if(!main)return;if(state.manager)main.innerHTML=managerView();else main.innerHTML=staffView();if(state.manager&&state.view==='materials')updateWarehouseKeeper();if(!state.manager&&state.view==='aux-out')updateAuxiliaryMaterialReceipt();if(state.manager&&state.view==='tasks'){updateTaskRecipients();addTaskDraftItem()}if(!state.manager&&state.view==='materials-out'){const p=$('materialProject');if(p&&!p.value&&state.projects.length)p.value=state.projects[0].id;updateReceipts()}if(!state.manager&&state.view==='reports'&&state.detailId)updateReportTeams()standardizeUiCapitalization(root);refreshTimers();updateAppIconBadge();}
+function setView(view,id){state.view=view;if(id)state.detailId=id;else if(state.manager||view==='projects')state.detailId=null;if(view==='requests')state.requestTypeFilter='';render();window.scrollTo({top:0,behavior:'instant'})}
 const countUnread=()=>state.notifications.filter(n=>!n.is_read).length;
 const alertSettingsKey=()=>('gaiic-notification-settings-'+(state.user?.id||'default'));
 function getAlertSettings(){
@@ -176,7 +177,7 @@ function staffTaskTicker(){
  return unread.length?`<div class="staff-task-ticker"><b>🔴 ${unread.length} CÔNG VIỆC MỚI:</b><div class="ticker-track">${unread.map(t=>`<button type="button" data-action="edit-task" data-id="${esc(t.id)}">📌 ${esc(t.content)} · Chạm để đọc & xác nhận →</button>`).join('')}</div></div>`:'';
 }
 function staffTasks(){return staffTaskTicker()+taskCards(state.tasks.filter(t=>t.assigned_to===state.user.id))+staffUploadUpdates()}
-function staffReports(){return `<div class="card staff-report-card"><h3>📷 Tạo báo cáo hiện trường</h3><form id="reportForm"><label>Công trình *</label><select required name="project_id" id="reportProject">${projectOptions()}</select><p class="muted">Tiến độ thi công được Giám đốc cập nhật tại Chi tiết công trình và đồng bộ.</p><label>Tổ đội và nội dung công việc triển khai *</label><div id="teamsList"></div><button type="button" class="btn" data-action="add-team">+ Thêm tổ đội</button><label>Ảnh hiện trường (chọn nhiều ảnh hoặc chụp trực tiếp)</label><input name="photos" type="file" accept="image/*" multiple><p class="muted">Ảnh lưu trong kho riêng tư; khi dùng camera điện thoại có thể chụp trực tiếp.</p><button type="submit" class="btn primary">Gửi báo cáo về Ban Giám đốc</button></form></div><h3>Báo cáo đã gửi</h3>${state.reports.filter(r=>r.author_id===state.user.id).sort((a,b)=>b.created_at.localeCompare(a.created_at)).map(r=>`<div class="item"><b>${esc(projectName(r.project_id))}</b><div class="muted">${prettyTime(r.created_at)} · ${esc(r.status)}</div><p>${esc(r.description)}</p>${state.reportManagerNotes.filter(n=>n.report_id===r.id).map(n=>`<div class="gaiic-staff-report-note"><b>📝 Ghi chú từ Ban quản lý</b><p>${esc(n.note)}</p><small>${prettyTime(n.created_at)}</small>
+function staffReports(){return `<div class="card staff-report-card"><h3>📷 Tạo báo cáo hiện trường</h3><form id="reportForm">${staffProjectSelection("reportProject")}<p class="muted">Tiến độ thi công được Giám đốc cập nhật tại Chi tiết công trình và đồng bộ.</p><label>Tổ đội và nội dung công việc triển khai *</label><div id="teamsList"></div><button type="button" class="btn" data-action="add-team">+ Thêm tổ đội</button><label>Ảnh hiện trường (chọn nhiều ảnh hoặc chụp trực tiếp)</label><input name="photos" type="file" accept="image/*" multiple><p class="muted">Ảnh lưu trong kho riêng tư; khi dùng camera điện thoại có thể chụp trực tiếp.</p><button type="submit" class="btn primary">Gửi báo cáo về Ban Giám đốc</button></form></div><h3>Báo cáo đã gửi</h3>${state.reports.filter(r=>r.author_id===state.user.id).sort((a,b)=>b.created_at.localeCompare(a.created_at)).map(r=>`<div class="item"><b>${esc(projectName(r.project_id))}</b><div class="muted">${prettyTime(r.created_at)} · ${esc(r.status)}</div><p>${esc(r.description)}</p>${state.reportManagerNotes.filter(n=>n.report_id===r.id).map(n=>`<div class="gaiic-staff-report-note"><b>📝 Ghi chú từ Ban quản lý</b><p>${esc(n.note)}</p><small>${prettyTime(n.created_at)}</small>
  ${state.reportNoteReplies.filter(x=>x.note_id===n.id).sort((a,b)=>String(a.created_at).localeCompare(String(b.created_at))).map(x=>`<p class="gaiic-staff-report-note-reply"><b>Phản hồi đã gửi:</b> ${esc(x.reply)} <small>· ${prettyTime(x.created_at)}</small></p>`).join('')}
  <form id="staffReportNoteReplyForm" data-note-id="${esc(n.id)}" class="gaiic-staff-report-reply-form"><label>Phản hồi</label><textarea required name="reply" rows="2" maxlength="2000" placeholder="Nhập phản hồi gửi về Ban quản lý..."></textarea><button type="submit" class="btn small primary">Gửi phản hồi</button></form>
  </div>`).join('')}</div>`).join('')||'<p class="muted">Chưa có báo cáo.</p>'}`}
@@ -258,7 +259,7 @@ function auxiliaryMaterialForm(){
  return `<div class="card"><h3>${outbound?'📤 Xuất':'📥 Nhập'} vật tư phụ</h3><button type="button" class="btn small" data-go="aux-menu">← Vật tư phụ</button>
  <form id="auxMaterialForm"><input type="hidden" name="kind" value="${outbound?'out':'in'}">
  <label>Ngày ${outbound?'xuất':'nhập'} *</label><input name="day" type="date" required value="${today()}">
- <label>Công trình *</label><select name="project_id" id="auxMaterialProject" required>${projectOptions(state.detailId||'')}</select>
+ ${staffProjectSelection("auxMaterialProject")}
  ${outbound?`<label>Phiếu nhập vật tư phụ *</label><select name="receipt_id" id="auxMaterialReceipt" required><option value="">Chọn phiếu nhập</option>${receipts.map(m=>`<option value="${esc(m.id)}" data-project="${esc(m.project_id)}" ${state.detailId&&m.project_id!==state.detailId?'hidden disabled':''}>${esc(m.material_name)} · ${Number(m.quantity).toLocaleString('vi-VN')} ${esc(m.unit)}</option>`).join('')}</select><p class="muted" id="auxMaterialBalance"></p>`:
  `<label>Tên vật tư phụ *</label><input name="material_name" required maxlength="200" placeholder="Tên vật tư phụ">`}
  <label>Khối lượng *</label><input name="quantity" type="number" min="0.001" step="any" required>
@@ -332,7 +333,7 @@ function staffMaterialProposals(){
  return `<div class="card"><h3>📋 Đề xuất ${aux?'vật tư phụ':'vật liệu'}</h3><button type="button" class="btn small" data-go="${aux?'aux-menu':'materials-menu'}">← Quay lại ${aux?'Vật tư phụ':'Xuất / Nhập vật liệu'}</button>
  <form id="materialProposalForm" class="gaiic-material-proposal-form"><input name="material_class" type="hidden" value="${aux?'aux':'main'}">
  <label>Ngày đề xuất *</label><input name="proposal_date" type="date" required value="${today()}">
- <label>Công trình sử dụng *</label><select name="project_id" required>${projectOptions()}</select>
+ ${staffProjectSelection()}
  <div class="gaiic-proposal-drafts-heading"><b>Danh sách vật liệu đề xuất (<span id="materialProposalCount">1</span>)</b></div>
  <div id="materialProposalDrafts">${materialProposalDraftRow(1)}</div>
  <button type="button" class="btn" data-action="add-proposal-material">＋ Thêm vật liệu</button>
@@ -382,7 +383,7 @@ function staffMaterials(){
  <button class="btn small" type="button" data-go="materials-menu" style="margin-bottom:12px">← Xuất / Nhập / Tồn kho</button>
  <form id="materialForm"><input type="hidden" name="kind" value="${outbound?'out':'in'}">
  <label>Ngày ${outbound?'xuất':'nhập'} *</label><input type="date" required name="day" value="${today()}">
- <label>Công trình sử dụng *</label><select required name="project_id" id="materialProject">${projectOptions()}</select>
+ ${staffProjectSelection("materialProject")}
  ${outbound?`<label>Chọn vật tư *</label><select required id="materialReceipt" name="receipt_id"><option value="">Chọn công trình trước</option></select>
  <p class="muted" id="materialBalance"></p>`:`<label>Tên vật tư *</label><input name="material_name" required placeholder="Ví dụ: Xi măng PCB40">`}
  <div class="two"><div><label>Số lượng ${outbound?'xuất':'nhập'} *</label><input type="number" min="0.001" step="any" name="quantity" required></div>
