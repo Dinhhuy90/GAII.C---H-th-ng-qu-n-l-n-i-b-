@@ -893,3 +893,14 @@ body.staff-entry .auth .gaiic-auth-logo img{
 .gaiic-report-project-body{padding:11px 12px 12px}
 .gaiic-report-project-detail-link{border:0;background:transparent;color:#8d4d0d;text-decoration:underline;text-underline-offset:3px;font-size:12px;font-weight:650;cursor:pointer;margin:0 0 10px;padding:3px}
 @media(max-width:650px){.gaiic-report-project-group>summary{padding:12px 10px;gap:7px}.gaiic-report-project-group>summary .gaiic-report-project-summary-title{font-size:14px}.gaiic-report-project-group>summary small{font-size:10px;white-space:normal;text-align:right}.gaiic-report-project-body{padding:8px}}
+
+/* v1.3.74 — thao tác báo cáo phải ở NGAY DƯỚI dòng nội dung tổ đội */
+.gaiic-daily-report{display:flex;flex-direction:column;align-items:stretch;gap:7px}
+.gaiic-daily-report-info{width:100%;min-width:0}
+.gaiic-daily-report-actions{width:100%;display:flex;flex-direction:row;flex-wrap:wrap;align-items:flex-start;justify-content:flex-start;gap:7px;margin:2px 0 0;padding:7px 0 0;border-left:0;border-top:1px dashed #e6d5c2}
+.gaiic-daily-report-actions>.btn,.gaiic-daily-report-actions>button{width:auto;max-width:100%;white-space:normal}
+.gaiic-daily-report-actions .gaiic-report-note-box{display:block;width:auto;min-width:180px;max-width:300px;flex:0 1 235px}
+.gaiic-daily-report-actions .gaiic-report-note-box[open]{width:min(100%,300px)}
+.gaiic-daily-report-actions .gaiic-report-note-box>summary{text-align:left}
+.gaiic-daily-report-actions .gaiic-report-note-history{flex:1 1 100%;margin-top:4px}
+@media(max-width:650px){.gaiic-daily-report-actions{gap:6px}.gaiic-daily-report-actions .gaiic-report-note-box{flex:1 1 100%;max-width:100%}.gaiic-daily-report-actions .gaiic-report-note-box[open]{width:100%;max-width:100%}}
