@@ -824,3 +824,30 @@ body.staff-entry .auth .gaiic-auth-logo img{
 .gaiic-daily-team-work .field-report-note{font-size:15px}
 .gaiic-daily-team-index{font-size:15px;font-weight:700}
 @media(max-width:650px){.gaiic-daily-team-line{font-size:15px;gap:5px 9px}.gaiic-daily-team-work{font-size:16px;padding-left:18px;flex-basis:100%}}
+
+/* v1.3.70: thứ tự báo cáo rõ ràng, thao tác nằm bên phải nội dung */
+.gaiic-report-heading-link{border:0;background:transparent;color:inherit;font:inherit;font-weight:700;padding:0;cursor:pointer;text-align:left}
+.gaiic-report-heading-link:hover{text-decoration:underline}
+.gaiic-daily-report{display:grid;grid-template-columns:minmax(0,1fr) 215px;gap:14px;align-items:start;padding:15px 0;border-top:1px solid #eadfd3}
+.gaiic-daily-report-info{min-width:0}
+.gaiic-daily-report-meta{display:flex;align-items:center;flex-wrap:wrap;gap:5px 11px;margin-bottom:9px;font-size:12px;line-height:1.5}
+.gaiic-report-sequence{display:inline-flex;align-items:center;background:#f5e6d1;border:1px solid #dfc6a3;border-radius:6px;color:#71400f;padding:3px 8px;font-size:13px;font-weight:800;white-space:nowrap}
+.gaiic-report-meta-link{font-size:13px;line-height:1.5;font-weight:700;border:0;background:transparent;color:#74410d;padding:3px 0;text-align:left;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.gaiic-report-meta-link:hover{color:#a85c0a}
+.gaiic-report-time{font-size:11px;color:#7c7166}
+.gaiic-report-status{font-size:11px;color:#775c48}
+.gaiic-daily-report-actions{display:flex;flex-direction:column;align-items:stretch;gap:7px;min-width:0;margin:0;padding:0 0 0 12px;border-left:1px solid #ecdfd1}
+.gaiic-daily-report-actions>.btn,.gaiic-daily-report-actions>button{width:100%;max-width:100%;text-align:center;white-space:normal}
+.gaiic-daily-report-actions .gaiic-report-note-box{display:block;width:100%;min-width:0;max-width:100%;flex:none}
+.gaiic-daily-report-actions .gaiic-report-note-box>summary{white-space:normal;text-align:center}
+.gaiic-daily-report-actions .gaiic-report-note-box[open]{width:100%}
+.gaiic-daily-report-actions .gaiic-report-note-form textarea{min-width:0}
+.gaiic-daily-report-actions .gaiic-report-note-form .btn{width:100%}
+.gaiic-daily-team-line{font-size:16px}
+@media(max-width:780px){
+ .gaiic-daily-report{grid-template-columns:minmax(0,1fr);gap:10px}
+ .gaiic-daily-report-actions{flex-direction:row;flex-wrap:wrap;align-items:flex-start;border-left:0;border-top:1px dashed #e6d5c2;padding:10px 0 0}
+ .gaiic-daily-report-actions>.btn,.gaiic-daily-report-actions>button{width:auto;max-width:100%}
+ .gaiic-daily-report-actions .gaiic-report-note-box{width:100%;flex-basis:100%}
+ .gaiic-daily-report-actions .gaiic-report-note-box>summary{text-align:left}
+}
