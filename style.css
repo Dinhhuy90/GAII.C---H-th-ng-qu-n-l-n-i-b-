@@ -881,3 +881,15 @@ body.staff-entry .auth .gaiic-auth-logo img{
 .gaiic-staff-report-reply-form textarea{width:100%;min-height:63px;padding:8px;border:1px solid #e0c9af;border-radius:8px;box-sizing:border-box}
 .gaiic-staff-report-reply-form .btn{justify-self:start}
 @media(max-width:780px){.gaiic-daily-report-actions .gaiic-report-note-history{flex:1 1 100%}}
+
+/* v1.3.73 — Báo cáo: công trình trước, bên trong theo ngày */
+.gaiic-report-project-group{border:1px solid #dfceb9;border-radius:12px;margin:12px 0;overflow:hidden;background:#fff}
+.gaiic-report-project-group>summary{display:flex;gap:12px;align-items:center;cursor:pointer;list-style:none;padding:14px 15px;background:#faf0e2;color:#583818}
+.gaiic-report-project-group>summary::-webkit-details-marker{display:none}
+.gaiic-report-project-group>summary .gaiic-report-project-summary-title{flex:1;min-width:0;font-size:16px;font-weight:750;overflow-wrap:anywhere}
+.gaiic-report-project-group>summary small{font-size:12px;color:#795a3f;white-space:nowrap}
+.gaiic-report-project-group>summary .gaiic-daily-report-chevron{flex:none}
+.gaiic-report-project-group[open]>summary .gaiic-daily-report-chevron{transform:rotate(180deg)}
+.gaiic-report-project-body{padding:11px 12px 12px}
+.gaiic-report-project-detail-link{border:0;background:transparent;color:#8d4d0d;text-decoration:underline;text-underline-offset:3px;font-size:12px;font-weight:650;cursor:pointer;margin:0 0 10px;padding:3px}
+@media(max-width:650px){.gaiic-report-project-group>summary{padding:12px 10px;gap:7px}.gaiic-report-project-group>summary .gaiic-report-project-summary-title{font-size:14px}.gaiic-report-project-group>summary small{font-size:10px;white-space:normal;text-align:right}.gaiic-report-project-body{padding:8px}}
