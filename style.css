@@ -866,3 +866,18 @@ body.staff-entry .auth .gaiic-auth-logo img{
 .gaiic-proposal-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
 .gaiic-proposal-actions>.btn{font-size:12px;white-space:nowrap}
 @media(max-width:520px){.app-staff .staff-material-choices{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.app-staff .staff-material-choices>.btn{padding:10px 4px;font-size:12px}.gaiic-material-proposal-form .two{gap:7px}}
+
+/* v1.3.72: sent notes immediately below their note control; optional X hide and replies */
+.gaiic-daily-report-actions .gaiic-report-note-history{margin:0;padding:0;background:transparent;border:0;width:100%;font-size:12px}
+.gaiic-report-note-entry{position:relative;background:#fff9f1;border-left:3px solid #a75c14;border-radius:5px;padding:9px 30px 8px 9px;margin-top:7px;overflow-wrap:anywhere}
+.gaiic-report-note-entry p{margin:4px 0;white-space:pre-wrap}
+.gaiic-report-note-dismiss{position:absolute;right:4px;top:4px;width:24px;height:24px;border:0;background:transparent;color:#9c4732;font-size:15px;cursor:pointer}
+.gaiic-report-note-dismiss:hover{background:#f5e5d8;border-radius:6px}
+.gaiic-report-note-reply{border-top:1px dashed #dac7af;padding-top:8px;margin-top:8px!important;color:#4b3528;font-size:13px}
+.gaiic-report-note-entry small{display:block;margin-top:3px;font-size:11px;color:#806b59}
+.gaiic-staff-report-note-reply{margin:9px 0 5px!important;padding:8px;border-radius:7px;background:#fff;border:1px solid #e5d5c0}
+.gaiic-staff-report-reply-form{display:grid;gap:7px;margin-top:10px}
+.gaiic-staff-report-reply-form label{font-size:13px;font-weight:650}
+.gaiic-staff-report-reply-form textarea{width:100%;min-height:63px;padding:8px;border:1px solid #e0c9af;border-radius:8px;box-sizing:border-box}
+.gaiic-staff-report-reply-form .btn{justify-self:start}
+@media(max-width:780px){.gaiic-daily-report-actions .gaiic-report-note-history{flex:1 1 100%}}
