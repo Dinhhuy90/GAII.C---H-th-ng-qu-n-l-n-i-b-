@@ -851,3 +851,18 @@ body.staff-entry .auth .gaiic-auth-logo img{
  .gaiic-daily-report-actions .gaiic-report-note-box{width:100%;flex-basis:100%}
  .gaiic-daily-report-actions .gaiic-report-note-box>summary{text-align:left}
 }
+
+/* GAII.C v1.3.71 — employee material proposals and new-material handling in manager import/export */
+.app-staff .staff-material-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.app-staff .staff-material-choices>.btn{min-width:0;white-space:normal;text-align:center;line-height:1.4;padding:13px 7px}
+.gaiic-material-proposal-form{margin-top:15px;display:grid;gap:8px}
+.gaiic-material-proposal-form label{margin-top:5px}
+.gaiic-material-proposal-form .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.gaiic-material-proposal-form input,.gaiic-material-proposal-form select{max-width:100%;box-sizing:border-box}
+.gaiic-material-proposal-form .btn{margin-top:11px}
+.gaiic-material-proposal-manager{margin:12px 0}
+.gaiic-material-proposal-manager details>summary{cursor:pointer;font-weight:700;padding:10px 12px;background:#fff8ee;border-radius:9px}
+.gaiic-material-proposal-manager .table-scroll{margin-top:11px}
+.gaiic-proposal-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.gaiic-proposal-actions>.btn{font-size:12px;white-space:nowrap}
+@media(max-width:520px){.app-staff .staff-material-choices{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.app-staff .staff-material-choices>.btn{padding:10px 4px;font-size:12px}.gaiic-material-proposal-form .two{gap:7px}}
