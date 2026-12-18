@@ -799,3 +799,19 @@ body.staff-entry .auth .gaiic-auth-logo img{
 .app-staff .gaiic-alert-preferences label input[type=checkbox]{width:19px;height:19px;flex:none;accent-color:var(--b,#914800)}
 .app-staff .gaiic-alert-preferences .btn{margin:7px 0;white-space:normal;text-align:left}
 .app-staff .gaiic-alert-preferences p{font-size:12px;line-height:1.55;margin-top:9px}
+
+/* v1.3.68: ghi chú của Ban quản lý theo từng báo cáo, giữ màu sắc giao diện hiện hành */
+.gaiic-daily-report-actions .gaiic-report-note-box{display:inline-block;vertical-align:top;position:relative;max-width:100%;min-width:210px;flex:1 1 235px}
+.gaiic-report-note-box>summary{cursor:pointer;list-style:none;border:1px solid var(--line,#e2d5c5);border-radius:9px;background:#fff8ed;color:var(--b,#864509);padding:8px 11px;font-size:12px;font-weight:700;white-space:nowrap}
+.gaiic-report-note-box>summary::-webkit-details-marker{display:none}
+.gaiic-report-note-box[open]{width:min(100%,350px)}
+.gaiic-report-note-form{margin-top:7px;display:grid;gap:7px}
+.gaiic-report-note-form textarea{width:100%;min-height:66px;resize:vertical;box-sizing:border-box;border:1px solid var(--line,#e1d3c3);border-radius:9px;font-size:13px;padding:9px}
+.gaiic-report-note-form button{justify-self:start}
+.gaiic-report-note-history{margin:8px 0 0;padding:8px 11px;border-left:3px solid #a75c14;background:#fffaf4;font-size:12px}
+.gaiic-report-note-history p{margin:4px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.gaiic-report-note-history small{font-weight:400;color:#786b5b}
+.gaiic-staff-report-note{border-left:3px solid #a75c14;background:#fff8ed;padding:10px 12px;margin-top:10px;border-radius:5px;font-size:13px}
+.gaiic-staff-report-note p{white-space:pre-wrap;margin:6px 0;overflow-wrap:anywhere}
+.gaiic-staff-report-note small{font-size:11px;color:#766555}
+@media(max-width:650px){.gaiic-daily-report-actions .gaiic-report-note-box{flex-basis:100%}.gaiic-report-note-box[open]{width:100%}}
