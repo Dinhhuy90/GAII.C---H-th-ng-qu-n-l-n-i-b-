@@ -904,3 +904,20 @@ body.staff-entry .auth .gaiic-auth-logo img{
 .gaiic-daily-report-actions .gaiic-report-note-box>summary{text-align:left}
 .gaiic-daily-report-actions .gaiic-report-note-history{flex:1 1 100%;margin-top:4px}
 @media(max-width:650px){.gaiic-daily-report-actions{gap:6px}.gaiic-daily-report-actions .gaiic-report-note-box{flex:1 1 100%;max-width:100%}.gaiic-daily-report-actions .gaiic-report-note-box[open]{width:100%;max-width:100%}}
+
+/* v1.3.77 — Multiple employee material proposals, collapsible completed rows */
+.gaiic-proposal-drafts-heading{margin-top:13px;font-size:14px}
+#materialProposalDrafts{display:grid;gap:9px}
+.gaiic-proposal-draft{border:1px solid #e2d2bd;border-radius:10px;background:#fff;overflow:hidden}
+.gaiic-proposal-draft>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;cursor:pointer;list-style:none;background:#fff8ef;color:#713c11;font-size:14px;font-weight:700}
+.gaiic-proposal-draft>summary::-webkit-details-marker{display:none}
+.gaiic-proposal-draft-title{flex:1;min-width:0;overflow-wrap:anywhere}
+.gaiic-proposal-draft-chevron{flex:none;transition:transform .16s ease}
+.gaiic-proposal-draft[open] .gaiic-proposal-draft-chevron{transform:rotate(180deg)}
+.gaiic-proposal-draft-fields{display:grid;gap:8px;padding:13px}
+.gaiic-proposal-draft-fields .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.gaiic-proposal-draft-fields .two>div{min-width:0}
+.gaiic-proposal-draft-fields input,.gaiic-proposal-draft-fields select{width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+.gaiic-proposal-draft-fields button[data-action="remove-proposal-material"]{justify-self:end;margin-top:4px}
+#manager-material-proposals{scroll-margin-top:85px}
+@media(max-width:500px){.gaiic-proposal-draft>summary{font-size:13px;padding:10px}.gaiic-proposal-draft-fields{padding:10px}}
