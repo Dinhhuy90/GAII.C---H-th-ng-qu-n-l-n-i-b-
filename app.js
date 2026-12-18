@@ -1500,7 +1500,7 @@ case 'materialProposalForm':{
  const project_id=v('project_id'),material_name=v('material_name'),quantity=Number(v('quantity'));
  const unit=(v('unit')==='khác'?v('other_unit'):v('unit')).trim(),proposal_date=v('proposal_date'),note=v('note');
  if(!state.projects.some(p=>p.id===project_id))throw Error('Vui lòng chọn công trình.');
- if(!material_name||material_name.length>200||!Number.isFinite(quantity)||quantity<=0||!unit||unit.length>60||!/^\\d{4}-\\d{2}-\\d{2}$/.test(proposal_date))throw Error('Thông tin đề xuất vật liệu chưa hợp lệ.');
+ if(!material_name||material_name.length>200||!Number.isFinite(quantity)||quantity<=0||!unit||unit.length>60||!/^\d{4}-\d{2}-\d{2}$/.test(proposal_date))throw Error('Thông tin đề xuất vật liệu chưa hợp lệ.');
  if(!window.confirm('Gửi đề xuất '+material_name+' · '+quantity.toLocaleString('vi-VN')+' '+unit+' về Ban quản lý?'))return;
  const invoice=form.querySelector('[name="invoice"]')?.files?.[0],invoice_path=invoice?await uploadFile(invoice,'material-proposals'):null;
  await save('material_proposals',{project_id,proposed_by:state.user.id,material_name,quantity,unit,proposal_date,note,invoice_path});
@@ -1511,7 +1511,7 @@ case 'managerMaterialProposalEditForm':{
  const id=v('proposal_id'),old=state.materialProposals.find(p=>p.id===id&&p.status==='pending');
  if(!old)throw Error('Đề xuất không còn chờ xử lý.');
  const material_name=v('material_name'),quantity=Number(v('quantity')),unit=v('unit'),proposal_date=v('proposal_date'),note=v('note');
- if(!material_name||material_name.length>200||!Number.isFinite(quantity)||quantity<=0||!unit||unit.length>60||!/^\\d{4}-\\d{2}-\\d{2}$/.test(proposal_date))throw Error('Thông tin vật liệu không hợp lệ.');
+ if(!material_name||material_name.length>200||!Number.isFinite(quantity)||quantity<=0||!unit||unit.length>60||!/^\d{4}-\d{2}-\d{2}$/.test(proposal_date))throw Error('Thông tin vật liệu không hợp lệ.');
  await update('material_proposals',{material_name,quantity,unit,proposal_date,note},id);
  $('overlay')?.remove();message('Đã sửa thông tin đề xuất vật liệu.');await refresh();return;
 }
