@@ -266,7 +266,7 @@ function auxiliaryMaterialForm(){
  <label>Ghi chú</label><input name="note" maxlength="2000"><button class="btn primary" type="submit">Lưu phiếu ${outbound?'xuất':'nhập'} vật tư phụ</button>
  </form></div>`;
 }
-function auxiliaryStock(projectId=null){
+function auxiliaryStock(projectId=state.detailId||null){
  const items=state.auxMaterials.filter(m=>!projectId||m.project_id===projectId);
  const grouped=new Map();
  for(const m of items){const key=[m.project_id,m.material_name,m.unit].join('|');if(!grouped.has(key))grouped.set(key,{project_id:m.project_id,name:m.material_name,unit:m.unit,amount:0});grouped.get(key).amount+=(m.kind==='in'?1:-1)*Number(m.quantity)}
