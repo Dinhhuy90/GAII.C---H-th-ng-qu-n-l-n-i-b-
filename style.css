@@ -937,3 +937,47 @@ body.staff-entry .auth .gaiic-auth-logo img{
 }
 .gaiic-report-project-group>summary .gaiic-report-unread-badge:not(:empty){margin-left:2px}
 @media(max-width:650px){.gaiic-report-project-group>summary .gaiic-report-unread-badge{min-width:21px;height:21px;font-size:11px;padding:0 5px}}
+
+/* GAII.C v1.3.80 — Chi tiết công trình, giữ nguyên bảng màu hiện hành */
+.director-main .gaiic-project-info-fixed{position:sticky;top:68px;z-index:15;padding:10px 13px;box-shadow:0 3px 12px #4f310d12;overflow:visible}
+.gaiic-project-info-line{display:flex;align-items:center;gap:10px;min-height:32px;font-size:13px;line-height:1.4;white-space:nowrap;min-width:0}
+.gaiic-project-info-line>span{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.gaiic-project-info-line>b{flex:none;color:#6b3f13}
+.gaiic-project-info-line>button{flex:none;margin-left:auto}
+.gaiic-project-info-line+.gaiic-project-info-line{border-top:1px solid #f0e5d8}
+.gaiic-project-info-line .gaiic-project-personnel{display:flex;align-items:center;gap:9px;flex:1;overflow-x:auto;scrollbar-width:thin}
+.gaiic-project-personnel>b{flex:none}
+.gaiic-brief-member{display:inline-flex;gap:3px;white-space:nowrap;flex:none;align-items:center}
+.gaiic-brief-member .btn{padding:3px 6px;font-size:11px}
+.gaiic-project-info-editor{max-height:min(66vh,630px);overflow-y:auto;border-top:1px solid #e5d5c0;margin-top:9px;padding-top:12px}
+.gaiic-project-info-editor[hidden]{display:none!important}
+.gaiic-contractors-fold>details>summary{cursor:pointer;font-weight:750;color:#6d3e13;padding:6px 0;list-style:none}
+.gaiic-contractors-fold>details>summary::-webkit-details-marker{display:none}
+.gaiic-contractors-fold>details[open]>summary{margin-bottom:12px}
+.gaiic-project-subsection{border:1px solid #e9dac7;border-radius:10px;margin-top:12px;padding:10px;background:#fffcf8}
+.gaiic-project-subsection>summary{cursor:pointer;font-weight:750;padding:6px;color:#744313}
+.gaiic-project-subsection>form{margin:9px 0 15px;display:grid;gap:8px}
+.gaiic-project-subsection>form .btn{justify-self:start}
+.gaiic-incident-line{display:flex;gap:10px;align-items:baseline;padding:11px 8px;border-top:1px dashed #e5d5c3;line-height:1.5;font-size:14px}
+.gaiic-incident-line>b{min-width:24px;color:#8a4c0f}
+.gaiic-incident-line>span{min-width:0;overflow-wrap:anywhere}
+.gaiic-incident-line small{display:block;color:#897262;font-size:11px;margin-top:4px}
+.gaiic-staff-info-fold{border:1px solid #e2d3bd;border-radius:11px;margin:12px 0;padding:0;overflow:hidden;background:#fff}
+.gaiic-staff-info-fold>summary{display:flex;justify-content:space-between;align-items:center;padding:12px;font-weight:750;cursor:pointer;background:#fff8eb;list-style:none}
+.gaiic-staff-info-fold>summary::-webkit-details-marker{display:none}
+.gaiic-staff-info-fold[open]>summary span{transform:rotate(180deg)}
+.gaiic-staff-info-body{padding:12px}
+.gaiic-staff-info-body p{margin:7px 0}
+.gaiic-staff-detail-tiles{display:grid;gap:9px;margin:11px 0}
+.gaiic-staff-detail-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.gaiic-staff-detail-row.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.gaiic-staff-detail-row:not(.two):not(.three){grid-template-columns:1fr}
+.gaiic-staff-detail-row>button{border:1px solid #e1ceaf;border-radius:11px;background:#f3e4d1;color:#754016;min-width:0;min-height:78px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 5px;gap:7px;font-weight:700;font-size:13px;cursor:pointer;text-align:center;line-height:1.3}
+.gaiic-staff-detail-row>button span{font-size:23px}
+.gaiic-staff-detail-row>button:hover{background:#ecd5b8}
+.gaiic-staff-incidents>details{border:1px solid #e2d2c2;border-radius:10px;padding:11px;margin:11px 0}
+.gaiic-staff-incidents>details>summary{font-weight:700;cursor:pointer}
+.gaiic-staff-incidents form{display:grid;gap:8px;margin:12px 0}
+.gaiic-staff-incidents form input,.gaiic-staff-incidents form textarea{max-width:100%;box-sizing:border-box}
+.gaiic-staff-incidents form .btn{justify-self:start}
+@media(max-width:760px){.director-main .gaiic-project-info-fixed{top:50px;padding:8px}.gaiic-project-info-line{font-size:11px;gap:6px;min-height:29px}.gaiic-project-info-line>button{padding:4px 7px}.gaiic-staff-detail-row{gap:7px}.gaiic-staff-detail-row>button{font-size:12px;min-height:68px}}
