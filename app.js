@@ -617,7 +617,7 @@ function projectDailyReports(reports,showProject=false){
  <details class="gaiic-report-note-box"><summary>📝 Ghi chú gửi nhân viên</summary><form id="reportManagerNoteForm" class="gaiic-report-note-form" data-report-id="${esc(report.id)}"><textarea name="note" rows="2" required maxlength="2000" placeholder="Nhập ghi chú cho nhân viên phụ trách báo cáo..."></textarea><button type="submit" class="btn small primary">Gửi ghi chú</button></form></details>
  </div></article>`;
   }).join('');
-  return `<details class="gaiic-daily-report-day" open><summary><span>📅 ${prettyDate(day)}</span><small>${items.length} báo cáo · ${teamIndex} tổ đội</small><span class="gaiic-daily-report-chevron">▾</span></summary><div class="gaiic-daily-report-body">${rows}</div></details>`;
+  return `<details class="gaiic-daily-report-day"><summary><span>📅 ${prettyDate(day)}</span><small>${items.length} báo cáo · ${teamIndex} tổ đội</small><span class="gaiic-daily-report-chevron">▾</span></summary><div class="gaiic-daily-report-body">${rows}</div></details>`;
  }).join('');
 }
 function managerProjectDetail(){
